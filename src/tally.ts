@@ -69,12 +69,22 @@ export function renderSelection(el: HTMLElement, c: Collection, selection: Selec
   el.innerHTML = chips.map((ch) => `<span class="chip" aria-label="${ch.label}">${badge(c.base, ch.order)}${ch.text}</span>`).join('')
 }
 
-/** La phrase : « 2 cartons [icône] et 3 œufs [icône] », dans un ordre tiré au hasard ; verte quand la collection est finie. */
-export function renderPhrase(el: HTMLElement, c: Collection, rng: Rng, finished: boolean) {
+/** Icône Lucide `arrow-down-wide-narrow` du bouton « Ordonner ». */
+const SORT_ICON =
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 16 4 4 4-4" /><path d="M7 20V4" /><path d="M11 4h10" /><path d="M11 8h7" /><path d="M11 12h4" /></svg>'
+
+/**
+ * La phrase : « 2 cartons [icône] et 3 œufs [icône] », dans un ordre tiré au hasard (ou ordonnée sans
+ * tirage) ; verte quand la collection est finie. Le bouton « Ordonner » la suit, s'il y a de quoi ordonner.
+ */
+export function renderPhrase(el: HTMLElement, c: Collection, rng: Rng | null, finished: boolean) {
   const terms = phrase(c, rng)
   el.classList.toggle('done', finished)
   el.innerHTML =
     `<p class="phrase" aria-label="${terms.map((t) => t.text).join(' et ')}${finished ? ', collection finie' : ''}">` +
     terms.map((t) => `<span class="term">${t.text} ${emblemIcon(c.base, t.order)}</span>`).join('<span class="and"> et </span>') +
-    '</p>'
+    '</p>' +
+    (terms.length > 1
+      ? `<button type="button" class="icon sort" data-tip="Ordonner la phrase" aria-label="Ordonner la phrase, du plus grand au plus petit" aria-pressed="${!rng}">${SORT_ICON}</button>`
+      : '')
 }

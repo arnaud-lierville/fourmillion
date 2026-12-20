@@ -1,6 +1,6 @@
 /** Textes de l'interface : nombres, noms des ordres, tableau de comptage, compteur de sélection. Aucun accès au DOM. */
 
-import { emblemOf } from './emblems'
+import { emblemOf, LOGISTICS, maxOrder } from './emblems'
 import { countByOrder, type Collection, type Rng, type Selection } from './model'
 
 const integer = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 })
@@ -17,11 +17,15 @@ export function orderName(order: number, base: number, plural = true): string {
   return `${plural ? e.plural : e.name} de ${formatNumber(base ** order)} œufs`
 }
 
-/** Nom accordé au nombre, sans la contenance : 1 œuf, 3 œufs, 1 camion, 2 cartons. */
+/**
+ * Nom accordé au nombre, sans la contenance : 1 œuf, 3 œufs, 1 camion, 2 cartons. En base 2, où tous
+ * les rangs au-dessus de 1 sont des lots, la contenance les distingue : 1 lot de 8.
+ */
 export function shortName(order: number, base: number, count: number): string {
   const e = emblemOf(base, order)
   if (!e) return count > 1 ? 'œufs' : 'œuf'
-  return count > 1 ? e.plural : e.name
+  const name = count > 1 ? e.plural : e.name
+  return order > 1 && maxOrder(base) > LOGISTICS.length ? `${name} de ${formatNumber(base ** order)}` : name
 }
 
 export interface Term {
@@ -32,12 +36,14 @@ export interface Term {
 /**
  * La phrase (niveau « phrase ») : un terme par rang présent, dans un ordre tiré au hasard,
  * qui change à chaque geste : « 2 cartons et 3 œufs et 1 camion ». Elle vaut toujours N.
+ * Sans tirage (`null`), elle est ordonnée du plus grand rang au plus petit, comme l'écriture de N.
  */
-export function phrase(c: Collection, rng: Rng): Term[] {
+export function phrase(c: Collection, rng: Rng | null): Term[] {
   const terms: Term[] = []
   countByOrder(c.items).forEach((n, order) => {
     if (n) terms.push({ order, text: `${formatNumber(n)} ${shortName(order, c.base, n)}` })
   })
+  if (!rng) return terms.reverse()
   for (let i = terms.length - 1; i > 0; i--) {
     const j = Math.floor(rng() * (i + 1))
     ;[terms[i], terms[j]] = [terms[j], terms[i]]

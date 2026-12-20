@@ -101,7 +101,8 @@ N est masqué par défaut. Or un compteur exact le trahirait : au départ, « 34
 | tableau | le tableau avec tous ses nombres, même 370 lots non rangés | `table` |
 
 - Le même menu porte, sous un trait, la case « Compteur de sélection ». Ni l'un ni l'autre n'est dans la modale de réglages.
-- La phrase donne chaque rang présent (rangs à 0 omis), son nombre, son nom accordé (1 œuf, 3 œufs) et son icône dans la couleur du rang. L'ordre des termes est tiré au hasard et change à chaque geste qui modifie la collection ; elle vaut toujours N.
+- La phrase donne chaque rang présent (rangs à 0 omis), son nombre, son nom accordé (1 œuf, 3 œufs) et son icône dans la couleur du rang. L'ordre des termes est tiré au hasard et change à chaque geste qui modifie la collection ; elle vaut toujours N. En base 2, les lots portent leur contenance (« 1 lot de 8 »).
+- Un bouton « Ordonner » (`arrow-down-wide-narrow`) suit la phrase : il la range du plus grand rang au plus petit, comme l'écriture de N, jusqu'au prochain geste qui change la collection.
 - Aux niveaux phrase et tableau, le compteur de sélection donne les nombres exacts ; aux niveaux rien et tableau à « ? », « 7 / 10 » puis « au moins 10 ».
 
 ## 6. Formes et disposition
@@ -156,7 +157,7 @@ N est masqué par défaut. Or un compteur exact le trahirait : au départ, « 34
 
 | Réglage | Choix | Par défaut |
 |---|---|---|
-| Plage de tirage | jusqu'à 100, 1 000 ou 10 000 ; ou un N précis | jusqu'à 1 000 ◆ |
+| Plage de tirage | jusqu'à 100, 1 000 ou 10 000 ; ou choisir N (écrit en base dix) | jusqu'à 1 000 ◆ |
 | Base b | de 2 à 12 | 10 |
 | Même base dans tous les cadres | oui, non | oui |
 | Tirage des cadres | indépendants, proches | indépendants ◆ |
@@ -169,7 +170,7 @@ N est masqué par défaut. Or un compteur exact le trahirait : au départ, « 34
 - Au hasard dans la tranche haute de la plage : 20 à 100, 101 à 1 000, 1 001 à 10 000. ◆
 - Le total des cadres ne dépasse pas 10 000 objets : avec 2 cadres, N va jusqu'à 5 000, avec 4 jusqu'à 2 500. ◆
 - Les N des cadres sont toujours différents : il s'agit de comparer des collections différentes, rangées par regroupements successifs.
-- « Proches » : même nombre de chiffres, et deux chiffres échangés (1 304 et 1 340) ou un écart d'au plus 5 %. Avec un N précis, il va au premier cadre et les autres en sont proches.
+- « Proches » : même nombre de chiffres, et deux chiffres échangés (1 304 et 1 340) ou un écart d'au plus 5 %. Avec un N choisi, il va au premier cadre et les autres en sont proches.
 
 **Fin de collection** : signal visuel discret, sans confettis ni score : le tableau de comptage passe au vert, avec un halo bref. Il se lit alors comme l'écriture de N en base b. N reste caché s'il l'était : c'est l'élève qui lit l'écriture ; « Voir N » permet de vérifier. La phrase passe aussi au vert ; au niveau « rien », c'est le contour du cadre. Les colonnes contiennent des nombres (10 et 11 possibles en base 12), jamais de lettres.
 

@@ -49,7 +49,7 @@ export class Frame {
   private overlayDirty = true
   private wasFinished = false
   /** La phrase garde son ordre tant que la collection ne change pas (ni zoom ni sélection ne la mélangent). */
-  private phrase: { collection: Collection; seed: number; finished: boolean } | null = null
+  private phrase: { collection: Collection; seed: number; finished: boolean; sorted: boolean } | null = null
   private phraseSeed = 1
   private tallyEl: HTMLElement
   private footerEl: HTMLElement
@@ -80,6 +80,14 @@ export class Frame {
     this.baseEl = $('.frame-base select')
     this.baseEl.addEventListener('change', () => host.setBase(this, Number(this.baseEl.value)))
     this.el.addEventListener('focusin', () => host.activate(this))
+    // « Ordonner la phrase » : jusqu'au prochain geste qui change la collection.
+    this.tallyEl.addEventListener('click', (e) => {
+      if (!(e.target as Element).closest('.sort') || !this.phrase) return
+      host.activate(this)
+      this.phrase.sorted = true
+      this.renderPhrase()
+      this.tallyEl.querySelector<HTMLButtonElement>('.sort')?.focus()
+    })
 
     this.input = bindInput($('.overlay'), {
       panel: () => this.panel,
@@ -122,6 +130,11 @@ export class Frame {
     this.pan = NO_PAN
     this.wasFinished = isFinished(panel.collection)
     this.redraw(true)
+  }
+
+  private renderPhrase() {
+    const p = this.phrase!
+    renderPhrase(this.tallyEl, p.collection, p.sorted ? null : createRng(p.seed), p.finished)
   }
 
   /** Mesure le cadre (après un changement de disposition). */
@@ -210,9 +223,10 @@ export class Frame {
     } else if (d.reveal === 'phrase') {
       const p = this.phrase
       if (!p || p.collection !== c || p.finished !== finished) {
-        const seed = p && p.collection === c ? p.seed : this.phraseSeed++
-        this.phrase = { collection: c, seed, finished }
-        renderPhrase(this.tallyEl, c, createRng(seed), finished)
+        // Même collection : même ordre (et toujours ordonnée si on l'a demandé) ; sinon, nouveau mélange.
+        const same = p !== null && p.collection === c
+        this.phrase = { collection: c, seed: same ? p.seed : this.phraseSeed++, finished, sorted: same && p.sorted }
+        this.renderPhrase()
       }
     }
     if (d.selectionCounter) renderSelection(this.selectionEl, c, this.panel.selection, d.reveal === 'phrase' || d.reveal === 'table')

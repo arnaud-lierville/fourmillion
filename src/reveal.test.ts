@@ -37,3 +37,18 @@ describe('voir : quatre niveaux', () => {
     expect(phrase(new Panel(347, 10, 1, 1).collection, createRng(1))).toEqual([{ order: 0, text: '347 œufs' }])
   })
 })
+
+describe('phrase : ordonner, base 2', () => {
+  it('sans tirage, du plus grand rang au plus petit', () => {
+    const p = new Panel(1203, 10, 1, 1)
+    p.groupAll(3)
+    expect(phrase(p.collection, null).map((t) => t.text)).toEqual(['1 lot', '2 cartons', '3 œufs'])
+  })
+
+  it('base 2 : la contenance distingue les lots', () => {
+    const p = new Panel(13, 2, 1, 1)
+    p.groupAll(3)
+    expect(phrase(p.collection, null).map((t) => t.text)).toEqual(['1 lot de 8', '1 lot de 4', '1 œuf'])
+    expect(shortName(1, 2, 3)).toBe('boîtes')
+  })
+})

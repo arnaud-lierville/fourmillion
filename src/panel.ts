@@ -64,6 +64,25 @@ export class Panel {
     return r.order
   }
 
+  /**
+   * Range toute la collection, ordre après ordre, jusqu'aux boîtes d'ordre `top` :
+   * à chaque ordre, autant de boîtes que possible avec ses éléments libres. Une seule action à annuler.
+   * Renvoie faux si rien n'a été rangé.
+   */
+  groupAll(top: number): boolean {
+    let collection = this.collection
+    let world = this.world
+    for (let k = 0; k < top; k++) {
+      const all = new Set(collection.items.filter((it) => it.order === k).map((it) => it.id))
+      const r = group(collection, all, this.rng)
+      if (r.order === null) continue
+      ;({ collection, world } = placeBoxes(r.collection, r.boxes.map((b) => b.id), world))
+    }
+    if (collection === this.collection) return false
+    this.commit({ collection, selection: new Set(), world })
+    return true
+  }
+
   move(ids: readonly number[], dx: number, dy: number) {
     if (!ids.length || (dx === 0 && dy === 0)) return
     const placed = drop(this.collection, ids, this.world, dx, dy)

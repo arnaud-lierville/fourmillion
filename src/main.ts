@@ -31,6 +31,9 @@ const schedule = () => {
 const gesture = bindInput(overlayCanvas, {
   panel: () => panel,
   view,
+  // Rangement rapide au clavier (a, z, e, r, t…) : en développement seulement pour l'instant.
+  // Attention en production : il donne l'écriture de N d'un coup (SPECS §5).
+  quickKeys: import.meta.env.DEV,
   changed: (scene) => {
     if (scene) sceneDirty = true
     overlayDirty = true

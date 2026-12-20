@@ -129,6 +129,21 @@ describe('parties complètes : jamais de chevauchement', () => {
     expect(countByOrder(panel.collection.items)).toEqual([7, 4, 3])
   })
 
+  it('rangement rapide : rang 1, puis jusqu\'au rang 2, en une seule action', () => {
+    const panel = new Panel(347, 10, 1.6, 11)
+    expect(panel.groupAll(1)).toBe(true)
+    expect(countByOrder(panel.collection.items)).toEqual([7, 34])
+    expect(panel.groupAll(2)).toBe(true)
+    expect(countByOrder(panel.collection.items)).toEqual([7, 4, 3])
+    expect(findOverlap(panel.collection, panel.world)).toBeNull()
+    expect(panel.groupAll(5)).toBe(false)
+    expect(panel.history.past).toHaveLength(2)
+    const fresh = new Panel(347, 10, 1.6, 11)
+    expect(fresh.groupAll(2)).toBe(true)
+    expect(countByOrder(fresh.collection.items)).toEqual([7, 4, 3])
+    expect(fresh.history.past).toHaveLength(1)
+  })
+
   it('un lasso de 7 objets ne range rien ; un second lasso complète la sélection', () => {
     const panel = new Panel(30, 10, 1.6, 5)
     const ids = panel.collection.items.map((it) => it.id)

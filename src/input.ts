@@ -29,7 +29,12 @@ export interface InputHost {
   view: () => View
   /** Quelque chose a changé : `scene` si le canevas fixe doit être refait. */
   changed: (scene: boolean) => void
+  /** Raccourcis de rangement rapide (a, z, e, r, t…), voir QUICK_KEYS. */
+  quickKeys: boolean
 }
+
+/** Rangement rapide : a range jusqu'au rang 1, z jusqu'au rang 2, e jusqu'au rang 3… (lettre tapée, pas position). */
+const QUICK_KEYS = 'azertyuiop'
 
 export function bindInput(canvas: HTMLCanvasElement, host: InputHost): Gesture {
   const gesture: Gesture = { lasso: null, drag: null }
@@ -142,7 +147,10 @@ export function bindInput(canvas: HTMLCanvasElement, host: InputHost): Gesture {
 
   window.addEventListener('keydown', (e) => {
     const panel = host.panel()
-    if (e.key === 'Enter') {
+    const quick = QUICK_KEYS.indexOf(e.key.toLowerCase())
+    if (host.quickKeys && quick >= 0 && !e.ctrlKey && !e.metaKey && !e.altKey && !gesture.lasso && !gesture.drag) {
+      if (panel.groupAll(quick + 1)) host.changed(true)
+    } else if (e.key === 'Enter') {
       if (panel.group() !== null) host.changed(true)
     } else if (e.key === 'Escape') {
       if (gesture.lasso) {

@@ -4,10 +4,13 @@ import type { Point } from './model'
 
 /** Diamètre d'un objet, unité du monde. */
 export const OBJECT_SIZE = 1
-/** Écart entre deux éléments d'une boîte, en fraction du plus petit côté de l'élément. */
-const GAP = 0.2
-/** Marge intérieure d'une boîte, même mesure. */
-const PAD = 0.35
+/**
+ * Écart entre deux éléments d'une boîte et marge intérieure : une part fixe (en diamètres d'objet)
+ * plus une petite part du plus petit côté de l'élément. Une part proportionnelle trop grande
+ * ferait exploser la taille des boîtes dans les petites bases (14 ordres en base 2).
+ */
+const GAP = [0.15, 0.03]
+const PAD = [0.25, 0.04]
 
 /**
  * Longueur de chaque ligne de la grille, la plus longue d'abord.
@@ -54,8 +57,8 @@ function compute(base: number, order: number): BoxLayout {
   const cp = horizontal ? child.w : child.h
   const cs = horizontal ? child.h : child.w
   const unit = Math.min(child.w, child.h)
-  const gap = GAP * unit
-  const pad = PAD * unit
+  const gap = GAP[0] + GAP[1] * unit
+  const pad = PAD[0] + PAD[1] * unit
   const along = (n: number) => n * cp + (n - 1) * gap
   const primary = along(lines[0])
   const secondary = lines.length * cs + (lines.length - 1) * gap

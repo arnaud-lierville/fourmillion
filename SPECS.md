@@ -73,6 +73,7 @@ Exemples de référence (b = 10), à reprendre tels quels dans les tests :
 - Glisser un élément non sélectionné le déplace seul, sans changer la sélection. Glisser un élément sélectionné déplace toute la sélection. ◆
 - Déplacer ne range jamais. Poser un élément sur une boîte ne le met pas dedans. ◆
 - L'élément reste où on le pose, et ceux qui gênent sont poussés à côté. Il ne sort pas de son cadre.
+- Pendant le glissement, l'élément passe par-dessus les autres : ceux qui gênent ne s'écartent qu'au lâcher.
 - Un déplacement s'annule comme un rangement.
 - Annuler redonne aussi la sélection d'avant l'action : après un lasso qui a trop pris, on retire les éléments en trop d'un clic, puis Entrée.
 - Pour déplacer, il faut partir exactement de l'élément, sans la tolérance du clic : le lasso reste ainsi facile à lancer dans une collection dense. ◆
@@ -107,12 +108,12 @@ Quand N est affiché, les nombres exacts sont donnés partout.
 
 **Dans une boîte.** Le contenu forme une grille : 5 × 2 pour b = 10. Pour les autres bases, la grille exacte la plus proche du carré (4 × 3 pour 12, 3 × 3 pour 9), ou deux rangées inégales pour 5, 7 et 11 (3 + 2, 4 + 3, 6 + 5). Le sens de la grille alterne d'un ordre à l'autre, pour que les boîtes restent compactes.
 
-**Les objets au départ.** Répartis au hasard dans le cadre, sans chevauchement ni alignement visible.
+**Les objets au départ.** Répartis au hasard dans le cadre, sans chevauchement ni alignement visible. Ils couvrent environ 15 % du cadre : le lasso passe entre eux, et les boîtes ont de quoi se poser.
 
 **Les nouvelles boîtes.**
 - Chacune se pose au plus près du centre des éléments qu'elle range, inclinée de quelques degrés au hasard (± 12°). ◆
 - Pas de chevauchement. Si des éléments gênent, ils sont poussés vers la place libre la plus proche. Un élément ne bouge de lui-même que dans ce cas, ou quand on en pose un autre sur lui.
-- S'il n'y a vraiment plus de place, le monde s'agrandit (léger dézoom) dans tous les cadres.
+- S'il n'y a vraiment plus de place, le monde s'agrandit (léger dézoom) dans tous les cadres : les éléments s'écartent du centre dans la même proportion. À l'écran, rien ne bouge, tout rétrécit un peu.
 
 **L'échelle.** Un objet a la même taille dans tous les cadres. C'est le cadre le plus contraint qui la fixe. Le zoom est commun, le déplacement est propre à chaque cadre.
 
@@ -172,6 +173,7 @@ Quand N est affiché, les nombres exacts sont donnés partout.
 | `place.ts` | dispersion initiale, pose sans chevauchement |
 | `history.ts` | annuler, rétablir |
 | `drag.ts` | déplacement d'un élément ou de la sélection |
+| `shape.ts` | emprise d'un élément, recouvrements |
 | `grid.ts` | recherche rapide des éléments (clic, lasso, collisions) |
 | `lasso.ts` | tracé et appartenance |
 | `renderer.ts` | dessin et animations |

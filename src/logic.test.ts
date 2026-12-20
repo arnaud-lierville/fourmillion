@@ -181,9 +181,9 @@ describe('boîtes', () => {
   it('base 10 : barquette allongée, caisse presque carrée, palette allongée, conteneur presque carré', () => {
     const ratio = (k: number) => { const { w, h } = boxLayout(10, k); return Math.max(w, h) / Math.min(w, h) }
     expect(ratio(1)).toBeGreaterThan(1.8)
-    expect(ratio(2)).toBeLessThan(1.4)
+    expect(ratio(2)).toBeLessThan(1.3)
     expect(ratio(3)).toBeGreaterThan(1.5)
-    expect(ratio(4)).toBeLessThan(1.4)
+    expect(ratio(4)).toBeLessThan(1.3)
   })
 
   for (let base = 2; base <= 12; base++) {
@@ -192,7 +192,7 @@ describe('boîtes', () => {
         const box = boxLayout(base, order)
         const child = boxLayout(base, order - 1)
         expect(box.slots.length).toBe(base)
-        expect(box.w * box.h).toBeGreaterThan(1.5 * base * child.w * child.h)
+        expect(box.w * box.h).toBeGreaterThan(1.05 * base * child.w * child.h)
         for (const s of box.slots) {
           expect(Math.abs(s.x) + child.w / 2).toBeLessThan(box.w / 2)
           expect(Math.abs(s.y) + child.h / 2).toBeLessThan(box.h / 2)

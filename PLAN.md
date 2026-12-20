@@ -3,7 +3,7 @@
 Le comportement attendu est dans `SPECS.md` (§ = section).
 Une étape à la fois. Une étape est finie quand ses critères sont remplis, que `npm test` et `npm run build` passent, que les cases sont cochées et qu'un commit est fait. Ensuite, s'arrêter et dire à Arnaud quoi essayer.
 
-**État : étape 1 faite, étape 2 à faire.**
+**État : étape 2 faite, en attente du jugement d'Arnaud (dessin, lasso, déplacement).**
 
 ## À trancher
 
@@ -30,11 +30,11 @@ Critères :
 
 ## Étape 2 — Un cadre jouable
 
-- [ ] `place.ts` : dispersion initiale, pose des boîtes, éléments poussés, agrandissement du monde (§6).
-- [ ] `grid.ts`, `lasso.ts` : clic avec tolérance, lasso.
-- [ ] `renderer.ts` : objets, dessin propre à chaque ordre (§6), sélection, tracé du lasso.
-- [ ] `drag.ts` : déplacer un élément ou la sélection, éléments gênants poussés (§4).
-- [ ] `input.ts` : clic, lasso, déplacement, Entrée, Échap.
+- [x] `place.ts` : dispersion initiale, pose des boîtes, éléments poussés, agrandissement du monde (§6).
+- [x] `grid.ts`, `lasso.ts` : clic avec tolérance, lasso.
+- [x] `renderer.ts` : objets, dessin propre à chaque ordre (§6), sélection, tracé du lasso.
+- [x] `drag.ts` : déplacer un élément ou la sélection, éléments gênants poussés (§4).
+- [x] `input.ts` : clic, lasso, déplacement, Entrée, Échap.
 
 Critères :
 - 347 se range entièrement en 3 boîtes de 100, 4 boîtes de 10 et 7 objets, à la souris ;
@@ -96,4 +96,8 @@ Décisions prises en cours de route : date, choix, raison.
 - 2026-12-20 — Au rangement, les éléments en trop sont les plus éloignés du centre de la sélection ; chaque boîte part de l'élément le plus excentré et prend ses plus proches voisins. Raison : boîtes compactes, et le bord du lasso est souvent pris par mégarde.
 - 2026-12-20 — Une boîte ouverte libère ses éléments là où on les voyait. Raison : rien ne saute à l'écran.
 - 2026-12-20 — Annuler redonne la sélection d'avant l'action. Raison : corriger un lasso d'un clic.
-- 2026-12-20 — Proportions des boîtes en base 10 (rapport des côtés) : barquette 2,2, caisse 1,2, palette 2,0, conteneur 1,35. Écarts et marges à régler à l'étape 2, sur le dessin.
+- 2026-12-20 — Écarts et marges des boîtes : une part fixe plus une petite part de la taille du contenu (et non une part seule). Raison : en base 2, sur 14 ordres, les boîtes devenaient démesurées. Base 10 : barquette 2,3, caisse 1,15, palette 2,2, conteneur 1,15 (rapport des côtés).
+- 2026-12-20 — Déplacer : les éléments gênants ne s'écartent qu'au lâcher. Raison : geste fluide, rien ne bouge sans raison.
+- 2026-12-20 — Densité de départ : environ 15 % du cadre couvert.
+- 2026-12-20 — Agrandir le monde écarte les éléments du centre dans la même proportion : à l'écran, tout rétrécit sans bouger. La place libre se cherche à proximité ; au-delà, le monde s'agrandit. Raison : un rangement en base 2 de 10 000 objets passait de 10 s à moins de 50 ms.
+- 2026-12-20 — Provisoire jusqu'à l'étape 4 : `?n=347&b=10&seed=1` dans l'adresse fixe N, la base et la graine.

@@ -1,0 +1,186 @@
+# Fourmillion — spécifications
+
+Ce document dit **ce que fait l'app**. L'ordre de réalisation est dans `PLAN.md`.
+Les choix marqués ◆ ont été proposés par Claude et peuvent encore changer.
+
+## 1. Principe
+
+Un grand nombre N d'objets fourmille à l'écran. Pour savoir combien il y en a, l'élève les groupe par 10, puis groupe les groupes par 10, et ainsi de suite. À la fin, les boîtes et les objets restants donnent l'écriture de N.
+
+Usages : projection au tableau, ordinateur, tablette.
+
+## 2. Vocabulaire
+
+| Terme | Sens | Dans le code |
+|---|---|---|
+| objet | une pastille | `Item` d'ordre 0 |
+| boîte | b éléments du même ordre, rangés | `Item` d'ordre ≥ 1 |
+| élément | objet ou boîte | `Item` |
+| ordre | 0 pour un objet, 1 pour une boîte de b, 2 pour une boîte de b²… | `order` |
+| libre | qui n'est dans aucune boîte | présent dans `Collection.items` |
+| cadre | une zone de la scène avec sa collection | `Panel` |
+
+## 3. Rangement
+
+Tout se juge **dans la sélection**, jamais sur le reste de la collection. Un ordre y est *fini* s'il compte moins de b éléments sélectionnés.
+
+1. Prendre le plus petit ordre **non fini** de la sélection.
+2. Former **autant de boîtes complètes que possible** avec les éléments de cet ordre, en regroupant des voisins.
+3. Vider la sélection.
+4. Un geste traite un seul ordre, sans cascade.
+
+Si tous les ordres sont finis, rien n'est rangé et la sélection est conservée pour être complétée.
+
+Exemples de référence (b = 10), à reprendre tels quels dans les tests :
+
+| Sélection | Ordre traité | Résultat |
+|---|---|---|
+| 7 objets | aucun | inchangé |
+| 23 objets | 0 | 3 objets, 2 boîtes de 10 |
+| 17 objets, 12 boîtes de 10 | 0 | 7 objets, 13 boîtes de 10 |
+| 7 objets, 12 boîtes de 10 | 1 | 7 objets, 2 boîtes de 10, 1 boîte de 100 |
+| 7 objets, 4 boîtes de 10, 3 boîtes de 100 | aucun | inchangé |
+
+**Ouvrir une boîte** libère ses b éléments, de l'ordre juste en dessous. Une boîte de 100 redonne 10 boîtes de 10.
+
+**Collection finie** : il reste moins de b éléments libres de chaque ordre.
+
+**Invariant** : après toute action, la somme des b^ordre des éléments libres vaut N.
+
+## 4. Gestes
+
+| Action | Souris et clavier | Tactile |
+|---|---|---|
+| Sélectionner, désélectionner | clic | toucher |
+| Lasso | glisser depuis le vide | glisser à un doigt depuis le vide |
+| Déplacer un élément | glisser depuis l'élément | glisser à un doigt depuis l'élément |
+| Lasso forcé, où que l'on parte | Maj + glisser | — |
+| Ranger | fin du lasso, ou Entrée | fin du lasso, ou bouton |
+| Ouvrir une boîte | double-clic | double toucher |
+| Vider la sélection | Échap, ou clic dans le vide | toucher dans le vide |
+| Zoomer, se déplacer | molette ; Espace + glisser | deux doigts |
+| Annuler, rétablir | Ctrl/Cmd + Z ; Ctrl/Cmd + Maj + Z | boutons |
+
+- Le lasso est à main levée et se ferme tout seul. Un élément est pris si son centre est dedans.
+- Le lasso ajoute à la sélection en cours, puis tente le rangement. Un clic ne range jamais : il faut Entrée ou le bouton.
+- Le clic vise l'élément le plus proche, dans une tolérance de 12 px (22 px au doigt). ◆ Au-delà, c'est le vide.
+- Un glissement de moins de 6 px compte comme un clic. ◆
+- Le double-clic ne change pas la sélection : ses deux clics s'annulent.
+- Une boîte se sélectionne en bloc, jamais son contenu.
+
+**Déplacer.**
+- Glisser un élément non sélectionné le déplace seul, sans changer la sélection. Glisser un élément sélectionné déplace toute la sélection. ◆
+- Déplacer ne range jamais. Poser un élément sur une boîte ne le met pas dedans. ◆
+- L'élément reste où on le pose, et ceux qui gênent sont poussés à côté. Il ne sort pas de son cadre.
+- Un déplacement s'annule comme un rangement.
+- Pour déplacer, il faut partir exactement de l'élément, sans la tolérance du clic : le lasso reste ainsi facile à lancer dans une collection dense. ◆
+- Un élément qui mesure moins de 12 px à l'écran (24 px au doigt) ne se déplace pas : le geste trace un lasso. Il suffit de zoomer pour le déplacer. ◆
+
+## 5. Ne pas dévoiler N
+
+N est masqué par défaut. Or un compteur exact le trahirait : au départ, « 347 objets libres » donne la réponse, et un lasso autour de tout aussi. Donc, **tant que N est masqué** : ◆
+
+- dans le tableau de comptage, une colonne affiche « ? » tant qu'il reste au moins b éléments libres de cet ordre, puis leur nombre ;
+- le compteur de sélection affiche « 7 / 10 », puis « au moins 10 » ;
+- aucun texte accessible, titre de page ou message ne contient N.
+
+Quand N est affiché, les nombres exacts sont donnés partout.
+
+## 6. Formes et disposition
+
+**Reconnaître l'ordre d'un coup d'œil.** Un objet et chaque sorte de boîte ont un dessin différent, de plus en plus grand, qui suggère l'ordre. En base 10 : ◆
+
+| Ordre | Valeur | Silhouette | Contour |
+|---|---|---|---|
+| 0 | 1 | pastille ronde | aucun |
+| 1 | 10 | barquette allongée, coins très arrondis, 5 × 2 pastilles | 1 trait |
+| 2 | 100 | caisse presque carrée, 10 barquettes | 2 traits |
+| 3 | 1 000 | grande palette allongée, coins peu arrondis, 10 caisses | 3 traits |
+| 4 | 10 000 | conteneur presque carré, coins droits, 10 palettes | 4 traits |
+
+- Quatre indices concordent : la taille, la silhouette, le nombre de traits et la couleur. Aucun nombre n'est écrit sur les boîtes.
+- La taille vient du contenu : une boîte est toujours nettement plus grande que celles qu'elle contient, et toutes les boîtes d'un même ordre sont identiques.
+- Le contenu reste visible. Quand il devient trop petit à l'écran, il se simplifie, mais la silhouette, les traits et la couleur restent lisibles.
+- Dans les autres bases, la silhouette suit la grille du contenu. Au-delà de l'ordre 4, le nombre de traits reste à 4 : la taille et la couleur prennent le relais.
+
+**Dans une boîte.** Le contenu forme une grille : 5 × 2 pour b = 10. Pour les autres bases, la grille exacte la plus proche du carré (4 × 3 pour 12, 3 × 3 pour 9), ou deux rangées inégales pour 5, 7 et 11 (3 + 2, 4 + 3, 6 + 5). Le sens de la grille alterne d'un ordre à l'autre, pour que les boîtes restent compactes.
+
+**Les objets au départ.** Répartis au hasard dans le cadre, sans chevauchement ni alignement visible.
+
+**Les nouvelles boîtes.**
+- Chacune se pose au plus près du centre des éléments qu'elle range, inclinée de quelques degrés au hasard (± 12°). ◆
+- Pas de chevauchement. Si des éléments gênent, ils sont poussés vers la place libre la plus proche. Un élément ne bouge de lui-même que dans ce cas, ou quand on en pose un autre sur lui.
+- S'il n'y a vraiment plus de place, le monde s'agrandit (léger dézoom) dans tous les cadres.
+
+**L'échelle.** Un objet a la même taille dans tous les cadres. C'est le cadre le plus contraint qui la fixe. Le zoom est commun, le déplacement est propre à chaque cadre.
+
+## 7. Interface
+
+**Barre** : nouveau tirage, nombre de cadres (1 à 4), ranger, annuler, rétablir, recommencer, afficher ou masquer N, plein écran, réglages.
+
+**Modale de réglages** (élément `<dialog>`, jamais `alert` ni `confirm`) :
+
+| Réglage | Choix | Par défaut |
+|---|---|---|
+| Plage de tirage | jusqu'à 100, 1 000 ou 10 000 ; ou un N précis | jusqu'à 1 000 ◆ |
+| Afficher N | oui, non | non |
+| Tableau de comptage | oui, non | oui ◆ |
+| Compteur de sélection | oui, non | oui ◆ |
+| Base b | de 2 à 12 | 10 |
+| Même base dans tous les cadres | oui, non | oui |
+| Tirage des cadres | indépendants, proches, identiques | indépendants ◆ |
+
+- Les réglages sont conservés dans le navigateur.
+- Changer N ou b recommence les cadres concernés ; la modale le dit avant de valider.
+
+**Tirage.**
+- Au hasard dans la tranche haute de la plage : 20 à 100, 101 à 1 000, 1 001 à 10 000. ◆
+- Le total des cadres ne dépasse pas 10 000 objets : avec 2 cadres, N va jusqu'à 5 000, avec 4 jusqu'à 2 500. ◆
+- « Proches » : même nombre de chiffres et écart faible, ou deux chiffres échangés (1 304 et 1 340).
+
+**Fin de collection** : signal visuel discret, sans confettis ni score. Le tableau de comptage se lit alors comme l'écriture de N en base b. Les colonnes contiennent des nombres (10 et 11 possibles en base 12), jamais de lettres.
+
+**Apparence.**
+- Thème sombre du dépôt de référence, lisible en vidéoprojection.
+- Chaque ordre a sa couleur, en plus de sa forme (§6). Les petites bases donnent beaucoup d'ordres (14 tailles, de 0 à 13, pour 10 000 en base 2) : les couleurs se répètent par cycle.
+- Rangement animé en moins de 600 ms, sans bloquer le geste suivant. `prefers-reduced-motion` supprime l'animation.
+- Icônes Lucide uniquement, recopiées depuis la source officielle. Infobulle et nom accessible sur chaque bouton.
+- Textes en français, espace insécable dans les grands nombres (3 407).
+
+## 8. Cadres
+
+- Paysage : côte à côte pour 2 et 3 cadres, 2 × 2 pour 4. Portrait : empilés, 2 × 2 pour 4.
+- Chaque cadre a sa collection, sa sélection et son historique. Un lasso ne sort pas de son cadre.
+- Le clavier et les boutons agissent sur le dernier cadre utilisé, qui est signalé.
+- Si les bases diffèrent, chaque cadre affiche la sienne.
+- Changer le nombre de cadres conserve les collections encore affichées, sauf celles qui dépassent la nouvelle limite : elles sont retirées au sort.
+
+## 9. Technique
+
+- Stack de https://github.com/arnaud-lierville/prime-factor-decomposition : TypeScript sans framework, Vite (`base: './'`), Vitest, Canvas 2D, aucune dépendance à l'exécution, GitHub Pages.
+- La logique ne touche pas au DOM. Le hasard passe par un générateur à graine, pour des tests reproductibles.
+- Le modèle change tout de suite, l'animation ne fait que le rejoindre. On peut donc agir pendant une animation.
+- L'état d'une collection est immuable. L'historique garde les états successifs, qui partagent leurs éléments.
+
+| Module | Rôle |
+|---|---|
+| `model.ts` | types, tirage, collection, invariant |
+| `group.ts` | règle de rangement, regroupement des voisins, ouverture |
+| `box.ts` | grille interne et dimensions d'une boîte |
+| `place.ts` | dispersion initiale, pose sans chevauchement |
+| `history.ts` | annuler, rétablir |
+| `drag.ts` | déplacement d'un élément ou de la sélection |
+| `grid.ts` | recherche rapide des éléments (clic, lasso, collisions) |
+| `lasso.ts` | tracé et appartenance |
+| `renderer.ts` | dessin et animations |
+| `input.ts` | souris, doigt, clavier |
+| `panel.ts` | un cadre : collection, sélection, historique, vue |
+| `settings.ts` | réglages et modale |
+| `text.ts`, `tooltip.ts` | textes, infobulles |
+| `main.ts` | assemblage |
+
+**Performance visée** avec 10 000 objets au total : lasso à 60 images par seconde, rangement calculé en moins de 100 ms, sur un ordinateur portable courant. Pour y arriver : un canevas fixe et un canevas superposé (lasso, sélection, animations), redessinés seulement si nécessaire. Si Canvas 2D ne suffit pas, présenter les mesures avant de proposer WebGL ou PixiJS.
+
+## 10. Hors périmètre
+
+Comptes, score, chronomètre, serveur, sauvegarde en ligne, N au-delà de 10 000.

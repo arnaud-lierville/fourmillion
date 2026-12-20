@@ -1,0 +1,26 @@
+/* Thème sombre du dépôt de référence, lisible en vidéoprojection. */
+:root {
+  --bg: #12151c;
+  --panel: #1b202b;
+  --line: #384154;
+  --text: #e9edf5;
+  --muted: #a3adc0;
+  --accent: #8ab4ff;
+  color-scheme: dark;
+  font-family: system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* Les deux canevas se superposent exactement ; les gestes ne font pas défiler la page. */
+.stage { position: relative; flex: 1; min-height: 0; }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }

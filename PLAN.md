@@ -1,0 +1,95 @@
+# Fourmillion — plan
+
+Le comportement attendu est dans `SPECS.md` (§ = section).
+Une étape à la fois. Une étape est finie quand ses critères sont remplis, que `npm test` et `npm run build` passent, que les cases sont cochées et qu'un commit est fait. Ensuite, s'arrêter et dire à Arnaud quoi essayer.
+
+**État : étape 0 faite, étape 1 à faire.**
+
+## À trancher
+
+- [ ] Choix marqués ◆ dans `SPECS.md`. Sans réponse d'Arnaud, appliquer ce qui est écrit.
+
+## Étape 0 — Socle
+
+- [x] Lire le dépôt de référence : `package.json`, `renderer.ts`, `tooltip.ts`, `style.css`, `deploy.yml`.
+- [x] Vite, TypeScript, Vitest, `.gitignore`, page vide au thème sombre, `git init`.
+
+Critère : `npm run dev` affiche une scène vide ; tests et build passent.
+
+## Étape 1 — Logique, sans écran
+
+- [ ] `model.ts` : éléments, collection, tirage avec graine, vérification de l'invariant.
+- [ ] `group.ts` : ordre à traiter, regroupement des voisins, rangement, ouverture (§3).
+- [ ] `box.ts` : grilles et dimensions pour b de 2 à 12 (§6).
+- [ ] `history.ts` : annuler, rétablir.
+
+Critères :
+- les cinq exemples du §3 sont des tests ;
+- ranger puis ouvrir redonne les mêmes éléments ;
+- une suite de 200 actions au hasard, pour plusieurs b et N, conserve toujours l'invariant.
+
+## Étape 2 — Un cadre jouable
+
+- [ ] `place.ts` : dispersion initiale, pose des boîtes, éléments poussés, agrandissement du monde (§6).
+- [ ] `grid.ts`, `lasso.ts` : clic avec tolérance, lasso.
+- [ ] `renderer.ts` : objets, dessin propre à chaque ordre (§6), sélection, tracé du lasso.
+- [ ] `drag.ts` : déplacer un élément ou la sélection, éléments gênants poussés (§4).
+- [ ] `input.ts` : clic, lasso, déplacement, Entrée, Échap.
+
+Critères :
+- 347 se range entièrement en 3 boîtes de 100, 4 boîtes de 10 et 7 objets, à la souris ;
+- pastille, boîte de 10, de 100 et de 1 000 se distinguent d'un coup d'œil, même en niveaux de gris ;
+- glisser depuis le vide trace un lasso, glisser depuis un élément le déplace, sans confusion ;
+- aucun chevauchement, vérifié par un test sur des parties complètes, avec des déplacements au hasard, pour 100, 1 000 et 10 000 objets, en base 10 et en base 2 ;
+- un lasso de 7 objets ne range rien, et un second lasso complète la sélection.
+
+**Point d'arrêt important** : Arnaud juge ici le dessin des boîtes, le lasso et le déplacement avant de continuer.
+
+## Étape 3 — Confort et performance
+
+- [ ] Animation du rangement et de l'ouverture.
+- [ ] Double-clic pour ouvrir, annuler et rétablir.
+- [ ] Zoom, déplacement, vue d'ensemble.
+- [ ] Tactile : lasso et déplacement à un doigt, zoom à deux, double toucher.
+- [ ] Mesures avec 10 000 objets.
+
+Critères : objectifs de performance du §9 mesurés et notés ici ; on peut lancer un lasso pendant une animation ; poser un second doigt pendant un lasso annule le lasso et zoome.
+
+## Étape 4 — Interface
+
+- [ ] Barre, icônes Lucide, infobulles.
+- [ ] Modale de réglages, conservation des réglages.
+- [ ] Tableau de comptage, compteur de sélection.
+- [ ] N masqué partout où il doit l'être (§5).
+- [ ] Signal de fin, plein écran, mise en page de 375 px à la vidéoprojection.
+
+Critères : avec N masqué, rien à l'écran ni dans les textes accessibles ne le donne avant la fin ; l'app s'utilise sans souris, sauf le lasso, le choix et le déplacement d'un élément.
+
+## Étape 5 — Cadres
+
+- [ ] De 1 à 4 cadres, cadre actif, échelle et zoom communs (§8).
+- [ ] Tirages indépendants, proches, identiques.
+- [ ] Base propre à chaque cadre.
+
+Critères : un objet mesure le même nombre de pixels dans tous les cadres, à tout moment ; annuler dans un cadre ne touche pas les autres ; 4 × 2 500 objets restent fluides.
+
+## Étape 6 — Publication
+
+- [ ] README court, favicon.
+- [ ] Dépôt GitHub et GitHub Pages, après accord d'Arnaud.
+- [ ] Essai sur tablette et en vidéoprojection.
+
+## Plus tard, peut-être
+
+- Liens tout prêts pour la classe (N, base et cadres dans l'adresse).
+- « Aligner » : ranger les éléments de la collection finie du plus grand au plus petit.
+- N jusqu'au million, avec WebGL.
+
+## Journal
+
+Décisions prises en cours de route : date, choix, raison.
+
+- 2026-12-20 — L'ordre à traiter se juge dans la sélection, pas dans la collection.
+- 2026-12-20 — Un lasso forme toujours autant de boîtes complètes que possible.
+- 2026-12-20 — Objets et boîtes se déplacent à la main. Le point de départ du geste distingue lasso (vide) et déplacement (élément).
+- 2026-12-20 — Chaque ordre a un dessin distinct, de plus en plus grand, qui suggère l'ordre.

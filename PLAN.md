@@ -134,3 +134,4 @@ Décisions prises en cours de route : date, choix, raison.
 - 2026-12-20 — Base : « boîtes de [b] œufs » au lieu de « b = », dans chaque cadre et dans la modale (« lot de » écarté : c'est le nom du rang 3).
 - 2026-12-20 — Question d'accueil au centre de l'écran : « Qui en a le plus ? » (plusieurs cadres), « Combien y a-t-il d’œufs ? » (un seul), à chaque nouvelle partie ; elle s'efface au premier geste, sans délai automatique. Raison : demande d'Arnaud, poser l'enjeu de la comparaison.
 - 2026-12-20 — Question d'accueil sur une étiquette sombre presque opaque, bordée. Raison : sans fond, les œufs clairs se mêlaient aux lettres.
+- 2026-12-20 — Bouton Aide (`info`, touche « ? ») tout à droite : modale courte pour l'élève, sans rien qui dévoile N ni raccourci de rangement. Icône `info` et non « ? », déjà pris par le niveau « tableau à ? ». Barre en 375 px : boutons de 28 px pour faire place au douzième.

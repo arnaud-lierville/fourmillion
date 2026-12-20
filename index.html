@@ -7,7 +7,7 @@
     <title>Fourmillion</title>
   </head>
   <body>
-    <!-- Icônes Lucide (ISC), recopiées de la source officielle : dices, rotate-ccw, wand-sparkles, eye-off, circle-question-mark, message-square-text, table, check, square, columns-2, columns-3, layout-grid, package-plus, undo-2, redo-2, scan, expand, shrink, settings, x -->
+    <!-- Icônes Lucide (ISC), recopiées de la source officielle : dices, rotate-ccw, wand-sparkles, eye-off, circle-question-mark, message-square-text, table, check, square, columns-2, columns-3, layout-grid, package-plus, undo-2, redo-2, scan, expand, shrink, settings, info, x -->
     <header class="bar" role="toolbar" aria-label="Actions">
       <button id="new" type="button" class="icon" data-tip="Nouveau tirage" aria-label="Nouveau tirage"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="12" height="12" x="2" y="10" rx="2" ry="2" /><path d="m17.92 14 3.5-3.5a2.24 2.24 0 0 0 0-3l-5-4.92a2.24 2.24 0 0 0-3 0L10 6" /><path d="M6 18h.01" /><path d="M10 14h.01" /><path d="M15 6h.01" /><path d="M18 9h.01" /></svg></button>
       <button id="restart" type="button" class="icon" data-tip="Recommencer" aria-label="Recommencer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /></svg></button>
@@ -22,6 +22,7 @@
 <span class="menu-anchor"><button id="reveal" type="button" class="icon" data-level="hidden" aria-haspopup="menu" aria-expanded="false" aria-controls="reveal-menu" data-tip="Voir" aria-label="Voir"><svg class="lvl-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.8 10.8 0 0 1-1.444 2.49" /><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242" /><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143" /><path d="m2 2 20 20" /></svg><svg class="lvl-hidden" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5" /><path d="M12 17h.01" /></svg><svg class="lvl-phrase" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z" /><path d="M7 11h10" /><path d="M7 15h6" /><path d="M7 7h8" /></svg><svg class="lvl-table" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18" /><rect width="18" height="18" x="3" y="3" rx="2" /><path d="M3 9h18" /><path d="M3 15h18" /></svg></button><div id="reveal-menu" class="menu menu-right" role="menu" aria-label="Voir" hidden></div></span>
       <button id="fullscreen" type="button" class="icon" aria-pressed="false" data-tip="Plein écran" aria-label="Plein écran"><svg class="when-off" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 15 6 6" /><path d="m15 9 6-6" /><path d="M21 16v5h-5" /><path d="M21 8V3h-5" /><path d="M3 16v5h5" /><path d="m3 21 6-6" /><path d="M3 8V3h5" /><path d="M9 9 3 3" /></svg><svg class="when-on" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 15 6 6m-6-6v4.8m0-4.8h4.8" /><path d="M9 19.8V15m0 0H4.2M9 15l-6 6" /><path d="M15 4.2V9m0 0h4.8M15 9l6-6" /><path d="M9 4.2V9m0 0H4.2M9 9 3 3" /></svg></button>
       <button id="settings" type="button" class="icon" data-tip="Réglages" aria-label="Réglages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /><circle cx="12" cy="12" r="3" /></svg></button>
+      <button id="help" type="button" class="icon" data-tip="Aide (?)" aria-label="Aide"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" /></svg></button>
     </header>
     <!-- Les cadres (1 à 4), créés par frame.ts. -->
     <main id="frames" class="frames"><p id="question" class="question" aria-hidden="true"></p></main>
@@ -74,6 +75,35 @@
           <button type="submit" value="cancel">Annuler</button>
           <button type="submit" value="ok" class="primary">Valider</button>
         </footer>
+      </form>
+    </dialog>
+    <dialog id="help-dialog" class="help" aria-labelledby="help-title">
+      <form method="dialog">
+        <header>
+          <h2 id="help-title">Aide</h2>
+          <button type="submit" class="icon" aria-label="Fermer" data-tip="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button>
+        </header>
+        <p>Pour savoir combien il y a d’œufs, range-les dans des boîtes.</p>
+        <ol>
+          <li><strong>Entoure</strong> des œufs : glisse depuis le vide pour tracer un lasso.</li>
+          <li>S’il y en a assez pour remplir une boîte, ils <strong>se rangent</strong>. Sinon, ajoute-en (un autre lasso ou un clic), puis Entrée.</li>
+          <li>Les boîtes pleines se rangent à leur tour dans de plus grandes boîtes, de la même façon.</li>
+          <li>Quand tout est rangé, <strong>lis</strong> ce qu’il te reste.</li>
+        </ol>
+        <p>Avec plusieurs cadres : range chacun, puis compare. Qui en a le plus&nbsp;?</p>
+        <table>
+          <tbody>
+            <tr><th scope="row">Choisir un œuf ou une boîte</th><td>clic ou toucher</td></tr>
+            <tr><th scope="row">Lasso</th><td>glisser depuis le vide</td></tr>
+            <tr><th scope="row">Déplacer</th><td>glisser l’œuf ou la boîte</td></tr>
+            <tr><th scope="row">Ouvrir une boîte</th><td>double-clic</td></tr>
+            <tr><th scope="row">Ranger ce qui est choisi</th><td><kbd>Entrée</kbd></td></tr>
+            <tr><th scope="row">Tout lâcher</th><td><kbd>Échap</kbd></td></tr>
+            <tr><th scope="row">Zoomer</th><td>molette, pincer ; <kbd>0</kbd> pour tout voir</td></tr>
+            <tr><th scope="row">Annuler</th><td><kbd data-undo>Ctrl+Z</kbd></td></tr>
+          </tbody>
+        </table>
+        <p class="muted">Survole un bouton pour voir son nom.</p>
       </form>
     </dialog>
     <script type="module" src="/src/main.ts"></script>

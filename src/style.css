@@ -232,7 +232,7 @@ input[aria-invalid='true'] { border-color: #ff9d9d; }
 /* Téléphone étroit : toute la barre sur une ligne. */
 @media (max-width: 400px) {
   .bar { gap: 2px; padding: 6px 4px; }
-  .bar .icon { width: 30px; }
+  .bar .icon { width: 28px; }
   .bar .sep { margin: 0 1px; }
 }
 
@@ -252,3 +252,12 @@ input[aria-invalid='true'] { border-color: #ff9d9d; }
 }
 .question.shown { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .question { transition: none; } }
+
+/* Aide : texte court, lisible au projecteur. */
+.help p, .help ol { margin: 0; line-height: 1.45; }
+.help ol { padding-left: 1.4em; display: grid; gap: 4px; }
+.help table { border-collapse: collapse; width: 100%; }
+.help th, .help td { padding: 5px 0; border-top: 1px solid var(--line); text-align: left; vertical-align: top; }
+.help th { padding-right: 16px; font-weight: 400; color: var(--muted); }
+.help kbd { padding: 1px 6px; border: 1px solid var(--line); border-radius: 5px; background: var(--panel); font: inherit; font-size: 0.9em; }
+.help .muted { color: var(--muted); font-size: 0.9rem; }

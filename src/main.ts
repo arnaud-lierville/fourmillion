@@ -273,6 +273,13 @@ function applySettings(next: Settings) {
 const dialog = bindSettingsDialog($<HTMLDialogElement>('settings-dialog'), () => settings, applySettings)
 buttons.settings.addEventListener('click', dialog.open)
 
+/** Aide : une modale fixe, sans N ni nombre ; elle se ferme par la croix, Échap ou un clic à côté. */
+const helpDialog = $<HTMLDialogElement>('help-dialog')
+helpDialog.querySelector<HTMLElement>('[data-undo]')!.textContent = mac ? '⌘Z' : 'Ctrl+Z'
+const openHelp = () => helpDialog.showModal()
+$('help').addEventListener('click', openHelp)
+helpDialog.addEventListener('click', (e) => { if (e.target === helpDialog) helpDialog.close() })
+
 // --- Menus de la barre ---
 
 /** Icônes des niveaux, reprises du bouton (une seule copie des tracés Lucide). */
@@ -325,6 +332,11 @@ window.addEventListener('keydown', (e) => {
   if (target?.closest('input, select, textarea')) return
   if ((e.key === 'Enter' || e.key === ' ') && target?.closest('button')) return
   if (!['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) dismissQuestion()
+  if (e.key === '?') {
+    e.preventDefault()
+    openHelp()
+    return
+  }
   if (e.key === ' ') {
     e.preventDefault()
     if (!spaceHeld) { spaceHeld = true; for (const f of frames) f.input.refreshCursor() }

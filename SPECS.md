@@ -146,13 +146,15 @@ N est masqué par défaut. Or un compteur exact le trahirait : au départ, « 34
 
 ## 7. Interface
 
-**Barre** (en haut) : nouveau tirage, recommencer, nombre de cadres, ranger, annuler, rétablir, vue d'ensemble, voir (menu à 4 niveaux), plein écran, réglages. « Tout ranger » (baguette, `wand-sparkles`) suit « Ranger ».
+**Barre** (en haut) : nouveau tirage, recommencer, nombre de cadres, ranger, annuler, rétablir, vue d'ensemble, voir (menu à 4 niveaux), plein écran, réglages, aide. « Tout ranger » (baguette, `wand-sparkles`) suit « Ranger ».
 
 - **Question d'accueil** : à chaque nouvelle partie (arrivée, nouveau tirage, changement du nombre de cadres, réglages qui recommencent tous les cadres), une question s'affiche au centre de l'écran, en gros, par-dessus la scène : « Qui en a le plus ? » avec plusieurs cadres, « Combien y a-t-il d’œufs ? » avec un seul. Elle ne bloque rien et s'efface au premier geste dans un cadre, au premier bouton qui agit sur un cadre ou à la première touche ; jamais d'elle-même. Pas sur « Recommencer » ni sur le changement de base d'un cadre : c'est la même collection.
 - « Recommencer » revient aux objets de départ, au même endroit. C'est une action comme une autre : elle s'annule, sans confirmation. « Nouveau tirage » tire un autre N.
 - **Tableau de comptage** (en bas) : une colonne par ordre, du plus grand présent jusqu'aux objets, chacune sous la silhouette de son ordre. Il se lit comme l'écriture de N.
 - **Compteur de sélection** : il flotte au bas de la scène, une pastille par ordre sélectionné (« 7 / 10 », « au moins 10 »).
 - **Tout ranger** (toujours actif) : le bouton ouvre un menu, une ligne par rang de la base du cadre actif, avec son icône et sa touche : « jusqu'aux cartons   z ». Sans nombre, sauf en base 2 (« jusqu'aux lots de 8 »). Il range tout le cadre actif jusqu'à ce rang (ou au plus haut possible), et s'annule. Le menu liste tous les rangs de la base, pas seulement ceux que N atteint, pour ne rien trahir. Au clavier : a, z, e, r, t… (rangs 1, 2, 3…), et dans le menu flèches, Entrée, Échap.
+
+- **Aide** (bouton `info` tout à droite, touche « ? ») : une modale courte pour l'élève, tutoyé : le but (ranger les œufs dans des boîtes pour savoir combien il y en a), les quatre étapes (entourer, se ranger, ranger les boîtes, lire), une ligne pour plusieurs cadres, un tableau des gestes. Ni N, ni nombre, ni « Tout ranger », ni ses touches, ni le menu « Voir ». Elle se ferme par la croix, Échap ou un clic à côté.
 
 **Modale de réglages** (élément `<dialog>`, jamais `alert` ni `confirm`) :
 

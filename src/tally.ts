@@ -4,7 +4,20 @@ import { boxLayout } from './box'
 import { emblemOf } from './emblems'
 import type { Collection, Selection } from './model'
 import { CORNER, orderColors } from './renderer'
-import { formatNumber, selectionCount, tally } from './text'
+import { phrase, selectionCount, tally } from './text'
+import type { Rng } from './model'
+
+/** Tracés de l'emblème d'un ordre, dans sa couleur (grille de 24) ; l'œuf est rempli. */
+function emblemPaths(base: number, order: number): string {
+  const { fill, stroke } = orderColors(order)
+  if (order === 0) return `<path d="${emblemOf(base, 1)!.paths[0]}" fill="${fill}"/>`
+  return `<g fill="none" stroke="${stroke}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${emblemOf(base, order)!.paths.map((d) => `<path d="${d}"/>`).join('')}</g>`
+}
+
+/** L'icône seule d'un ordre (phrase, menu « Tout ranger »). */
+export function emblemIcon(base: number, order: number, size = 20): string {
+  return `<svg class="emblem" viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true">${emblemPaths(base, order)}</svg>`
+}
 
 /** Taille de l'icône dans une silhouette (au moins), ou au-dessus d'une silhouette trop plate, en px. */
 const ICON_MIN = 11
@@ -26,9 +39,7 @@ export function badge(base: number, order: number): string {
     if (bw - 2 * inset <= 0 || bh - 2 * inset <= 0) break
     lines += `<rect x="${inset}" y="${inset}" width="${bw - 2 * inset}" height="${bh - 2 * inset}" rx="${Math.max(0, r - inset)}" fill="none" stroke="${stroke}" stroke-width="1.2"/>`
   }
-  const e = emblemOf(base, order)!
-  const icon = (size: number, x: number, y: number) =>
-    `<g transform="translate(${x} ${y}) scale(${size / 24})" fill="none" stroke="${stroke}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${e.paths.map((d) => `<path d="${d}"/>`).join('')}</g>`
+  const icon = (size: number, x: number, y: number) => `<g transform="translate(${x} ${y}) scale(${size / 24})">${emblemPaths(base, order)}</g>`
   const shape = `<rect width="${bw}" height="${bh}" rx="${r}" fill="${fill}"/>${lines}`
   const inner = Math.min(bw, bh) * 0.62
   if (inner >= ICON_MIN) {
@@ -39,13 +50,11 @@ export function badge(base: number, order: number): string {
   return `<svg class="badge" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">${icon(ICON_ABOVE, (W - ICON_ABOVE) / 2, 0)}<g transform="translate(${(W - bw) / 2} ${ICON_ABOVE + 2})">${shape}</g></svg>`
 }
 
-/** Le tableau : une colonne par ordre ; vert quand la collection est finie. N affiché à gauche s'il est demandé. */
+/** Le tableau : une colonne par ordre ; vert quand la collection est finie. */
 export function renderTally(el: HTMLElement, c: Collection, revealed: boolean, finished: boolean) {
   const columns = tally(c, revealed)
-  const n = revealed ? `<div class="n">N = ${formatNumber(c.n)}${c.base !== 10 ? `<small>base ${c.base}</small>` : ''}</div>` : ''
   el.classList.toggle('done', finished)
   el.innerHTML =
-    n +
     `<ol class="columns" aria-label="Tableau de comptage${finished ? ', collection finie' : ''}">` +
     columns
       .map((col) => `<li aria-label="${col.label}"><span class="head">${badge(c.base, col.order)}</span><span class="value${col.value === '?' ? ' unknown' : ''}">${col.value}</span></li>`)
@@ -58,4 +67,14 @@ export function renderSelection(el: HTMLElement, c: Collection, selection: Selec
   const chips = selectionCount(c, selection, revealed)
   el.hidden = chips.length === 0
   el.innerHTML = chips.map((ch) => `<span class="chip" aria-label="${ch.label}">${badge(c.base, ch.order)}${ch.text}</span>`).join('')
+}
+
+/** La phrase : « 2 cartons [icône] et 3 œufs [icône] », dans un ordre tiré au hasard ; verte quand la collection est finie. */
+export function renderPhrase(el: HTMLElement, c: Collection, rng: Rng, finished: boolean) {
+  const terms = phrase(c, rng)
+  el.classList.toggle('done', finished)
+  el.innerHTML =
+    `<p class="phrase" aria-label="${terms.map((t) => t.text).join(' et ')}${finished ? ', collection finie' : ''}">` +
+    terms.map((t) => `<span class="term">${t.text} ${emblemIcon(c.base, t.order)}</span>`).join('<span class="and"> et </span>') +
+    '</p>'
 }

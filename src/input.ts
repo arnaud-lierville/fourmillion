@@ -23,7 +23,7 @@ const LASSO_STEP = 3
 /** Délai maximal entre les deux clics d'un double-clic, en ms. */
 const DOUBLE_MS = 400
 /** Rangement rapide : a range jusqu'au rang 1, z jusqu'au rang 2, e jusqu'au rang 3… (lettre tapée, pas position). */
-const QUICK_KEYS = 'azertyuiop'
+export const QUICK_KEYS = 'azertyuiop'
 
 export interface Gesture {
   /** Lasso en cours, en coordonnées du monde. */
@@ -43,8 +43,6 @@ export interface InputHost {
   overview: () => void
   /** Juste avant de poser des éléments déplacés : là où on les voit, pour que l'animation parte de là. */
   dropping: (shown: Map<number, Pose>) => void
-  /** Raccourcis de rangement rapide (a, z, e, r, t…) actifs en ce moment ? */
-  quickKeys: () => boolean
   /** Espace est-elle enfoncée (glisser déplace alors la vue) ? */
   spaceHeld: () => boolean
   /** Le cadre vient d'être utilisé : il devient le cadre actif. */
@@ -283,7 +281,7 @@ export function bindInput(canvas: HTMLCanvasElement, host: InputHost): Input {
     }
     if (mod || e.altKey) return false
     const quick = QUICK_KEYS.indexOf(e.key.toLowerCase())
-    if (quick >= 0 && host.quickKeys() && !gesture.lasso && !gesture.drag) {
+    if (quick >= 0 && !gesture.lasso && !gesture.drag) {
       if (panel.groupAll(quick + 1)) host.changed(true)
     } else if (e.key === 'Enter') {
       if (panel.group() !== null) host.changed(true)

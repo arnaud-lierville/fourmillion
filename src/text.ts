@@ -1,7 +1,7 @@
 /** Textes de l'interface : nombres, noms des ordres, tableau de comptage, compteur de sélection. Aucun accès au DOM. */
 
 import { emblemOf } from './emblems'
-import { countByOrder, type Collection, type Selection } from './model'
+import { countByOrder, type Collection, type Rng, type Selection } from './model'
 
 const integer = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 })
 
@@ -15,6 +15,34 @@ export function orderName(order: number, base: number, plural = true): string {
   const e = emblemOf(base, order)
   if (!e) return plural ? 'œufs' : 'œuf'
   return `${plural ? e.plural : e.name} de ${formatNumber(base ** order)} œufs`
+}
+
+/** Nom accordé au nombre, sans la contenance : 1 œuf, 3 œufs, 1 camion, 2 cartons. */
+export function shortName(order: number, base: number, count: number): string {
+  const e = emblemOf(base, order)
+  if (!e) return count > 1 ? 'œufs' : 'œuf'
+  return count > 1 ? e.plural : e.name
+}
+
+export interface Term {
+  readonly order: number
+  readonly text: string
+}
+
+/**
+ * La phrase (niveau « phrase ») : un terme par rang présent, dans un ordre tiré au hasard,
+ * qui change à chaque geste : « 2 cartons et 3 œufs et 1 camion ». Elle vaut toujours N.
+ */
+export function phrase(c: Collection, rng: Rng): Term[] {
+  const terms: Term[] = []
+  countByOrder(c.items).forEach((n, order) => {
+    if (n) terms.push({ order, text: `${formatNumber(n)} ${shortName(order, c.base, n)}` })
+  })
+  for (let i = terms.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1))
+    ;[terms[i], terms[j]] = [terms[j], terms[i]]
+  }
+  return terms
 }
 
 /** Accord : « sélectionnées » pour les boîtes et les palettes. */

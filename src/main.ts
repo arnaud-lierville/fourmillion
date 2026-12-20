@@ -1,10 +1,14 @@
 import './style.css'
 import { clampPan, clampZoom, zoomPan } from './camera'
+import { maxOrder } from './emblems'
 import { Frame, type FrameHost } from './frame'
+import { QUICK_KEYS } from './input'
 import { orderToProcess } from './group'
 import { createRng, MAX_BASE, MAX_TOTAL, MIN_BASE } from './model'
 import { Panel } from './panel'
-import { baseOf, bindSettingsDialog, drawAll, drawOther, loadSettings, MAX_PANELS, needsRestart, saveSettings, type Settings } from './settings'
+import { baseOf, bindSettingsDialog, REVEALS, type Reveal, drawAll, drawOther, loadSettings, MAX_PANELS, needsRestart, saveSettings, type Settings } from './settings'
+import { emblemIcon } from './tally'
+import { orderName } from './text'
 import { setupTooltips } from './tooltip'
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
@@ -86,7 +90,6 @@ const host: FrameHost = {
     if (active !== f) { active = f; changed() }
   },
   changed,
-  quickKeys: () => import.meta.env.DEV || settings.showN,
   spaceHeld: () => spaceHeld,
   reducedMotion: () => reducedMotion.matches,
   setBase: (f, base) => {
@@ -162,11 +165,14 @@ function afterLayout() {
 
 // --- Barre ---
 
+const REVEAL_NAMES: Record<Reveal, string> = { none: 'caché', phrase: 'phrase', table: 'tableau' }
+
 const buttons = {
   new: $<HTMLButtonElement>('new'),
   restart: $<HTMLButtonElement>('restart'),
   frames: $<HTMLButtonElement>('frames-count'),
   group: $<HTMLButtonElement>('group'),
+  groupAll: $<HTMLButtonElement>('group-all'),
   undo: $<HTMLButtonElement>('undo'),
   redo: $<HTMLButtonElement>('redo'),
   overview: $<HTMLButtonElement>('overview'),
@@ -197,11 +203,11 @@ function updateInterface() {
   buttons.restart.disabled = p.atStart
   buttons.frames.dataset.count = String(frames.length)
   setLabel(buttons.frames, `Cadres : ${frames.length} (changer)`)
-  buttons.reveal.setAttribute('aria-pressed', String(settings.showN))
-  setLabel(buttons.reveal, settings.showN ? 'Masquer N' : 'Afficher N')
+  buttons.reveal.dataset.level = settings.reveal
+  setLabel(buttons.reveal, `N : ${REVEAL_NAMES[settings.reveal]} (changer)`)
   for (const fr of frames) {
     fr.update({
-      revealed: settings.showN,
+      reveal: settings.reveal,
       tally: settings.tally,
       selectionCounter: settings.selectionCounter,
       ownBase: !settings.sameBase,
@@ -222,7 +228,9 @@ buttons.undo.addEventListener('click', onActive((p) => p.undo()))
 buttons.redo.addEventListener('click', onActive((p) => p.redo()))
 buttons.frames.addEventListener('click', () => setPanelCount((frames.length % MAX_PANELS) + 1))
 buttons.overview.addEventListener('click', () => host.overview())
-buttons.reveal.addEventListener('click', () => applySettings({ ...settings, showN: !settings.showN }))
+buttons.reveal.addEventListener('click', () =>
+  applySettings({ ...settings, reveal: REVEALS[(REVEALS.indexOf(settings.reveal) + 1) % REVEALS.length] }),
+)
 buttons.fullscreen.addEventListener('click', () => {
   if (document.fullscreenElement) void document.exitFullscreen()
   else void document.documentElement.requestFullscreen()
@@ -246,11 +254,59 @@ function applySettings(next: Settings) {
 const dialog = bindSettingsDialog($<HTMLDialogElement>('settings-dialog'), () => settings, applySettings)
 buttons.settings.addEventListener('click', dialog.open)
 
+// --- Tout ranger jusqu'à un rang (menu) ---
+
+const menu = $<HTMLDivElement>('group-menu')
+const menuItems = () => [...menu.querySelectorAll<HTMLButtonElement>('[role=menuitem]')]
+
+/** Tous les rangs de la base du cadre actif, même ceux que son N n'atteint pas (sinon la liste trahirait N). */
+function openMenu() {
+  const f = active ?? frames[0]
+  const base = f.panel.collection.base
+  menu.innerHTML = Array.from({ length: maxOrder(base) }, (_, k) => {
+    const order = k + 1
+    const key = QUICK_KEYS[k] ?? ''
+    return `<button type="button" role="menuitem" data-order="${order}">${emblemIcon(base, order)}<span>jusqu’aux ${orderName(order, base)}</span><kbd>${key}</kbd></button>`
+  }).join('')
+  menu.hidden = false
+  buttons.groupAll.setAttribute('aria-expanded', 'true')
+  menuItems()[0]?.focus()
+}
+function closeMenu(refocus = false) {
+  if (menu.hidden) return
+  menu.hidden = true
+  buttons.groupAll.setAttribute('aria-expanded', 'false')
+  if (refocus) buttons.groupAll.focus()
+}
+buttons.groupAll.addEventListener('click', () => (menu.hidden ? openMenu() : closeMenu()))
+menu.addEventListener('click', (e) => {
+  const item = (e.target as Element).closest<HTMLButtonElement>('[role=menuitem]')
+  if (!item) return
+  closeMenu(true)
+  onActive((p) => p.groupAll(Number(item.dataset.order)))()
+})
+menu.addEventListener('keydown', (e) => {
+  const items = menuItems()
+  const i = items.indexOf(document.activeElement as HTMLButtonElement)
+  const go = (j: number) => items[(j + items.length) % items.length]?.focus()
+  if (e.key === 'ArrowDown') go(i + 1)
+  else if (e.key === 'ArrowUp') go(i - 1)
+  else if (e.key === 'Home') go(0)
+  else if (e.key === 'End') go(items.length - 1)
+  else if (e.key === 'Escape' || e.key === 'Tab') closeMenu(e.key === 'Escape')
+  else return
+  if (e.key !== 'Tab') e.preventDefault()
+  e.stopPropagation()
+})
+document.addEventListener('pointerdown', (e) => {
+  if (!(e.target as Element).closest('.menu-anchor')) closeMenu()
+})
+
 // --- Clavier : il agit sur le cadre actif ---
 
 window.addEventListener('keydown', (e) => {
   // La modale a ses propres touches ; un champ garde les siennes ; un bouton qui a le focus garde Entrée et Espace.
-  if (document.querySelector('dialog[open]')) return
+  if (document.querySelector('dialog[open]') || !menu.hidden) return
   const target = e.target instanceof Element ? e.target : null
   if (target?.closest('input, select, textarea')) return
   if ((e.key === 'Enter' || e.key === ' ') && target?.closest('button')) return

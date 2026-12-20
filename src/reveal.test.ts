@@ -1,0 +1,35 @@
+import { describe, expect, it } from 'vitest'
+import { createRng } from './model'
+import { Panel } from './panel'
+import { DEFAULTS, parseSettings } from './settings'
+import { phrase, shortName } from './text'
+
+describe('voir N : trois niveaux', () => {
+  it('caché par défaut ; l\'ancien « Afficher N » devient le tableau', () => {
+    expect(DEFAULTS.reveal).toBe('none')
+    expect(parseSettings({ showN: true }).reveal).toBe('table')
+    expect(parseSettings({ reveal: 'phrase' }).reveal).toBe('phrase')
+    expect(parseSettings({ reveal: 'tout' }).reveal).toBe('none')
+  })
+
+  it('noms accordés : 1 œuf, 3 œufs, 1 camion, 2 cartons', () => {
+    expect(shortName(0, 10, 1)).toBe('œuf')
+    expect(shortName(0, 10, 3)).toBe('œufs')
+    expect(shortName(2, 10, 2)).toBe('cartons')
+    expect(shortName(6, 3, 1)).toBe('camion')
+  })
+
+  it('la phrase vaut N, sans rang vide, dans un ordre qui change', () => {
+    const p = new Panel(1203, 10, 1, 1)
+    p.groupAll(3)
+    const c = p.collection
+    const orders = new Set<string>()
+    for (let seed = 1; seed < 30; seed++) {
+      const terms = phrase(c, createRng(seed))
+      expect(terms.map((t) => t.text).sort()).toEqual(['1 lot', '2 cartons', '3 œufs'].sort())
+      orders.add(terms.map((t) => t.order).join())
+    }
+    expect(orders.size).toBeGreaterThan(1)
+    expect(phrase(new Panel(347, 10, 1, 1).collection, createRng(1))).toEqual([{ order: 0, text: '347 œufs' }])
+  })
+})

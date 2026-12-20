@@ -64,7 +64,7 @@ describe('textes', () => {
 
 describe('réglages', () => {
   it('valeurs par défaut de la spécification', () => {
-    expect(DEFAULTS).toMatchObject({ range: 1000, showN: false, tally: true, selectionCounter: true, base: 10, openLayout: 'scatter' })
+    expect(DEFAULTS).toMatchObject({ range: 1000, reveal: 'none', tally: true, selectionCounter: true, base: 10, openLayout: 'scatter' })
   })
 
   it('un réglage invalide reprend sa valeur par défaut', () => {
@@ -75,8 +75,8 @@ describe('réglages', () => {
   it('conservés dans le navigateur', () => {
     const store = new Map<string, string>()
     const storage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v) }
-    saveSettings(storage, { ...DEFAULTS, base: 5, showN: true })
-    expect(loadSettings(storage)).toEqual({ ...DEFAULTS, base: 5, showN: true })
+    saveSettings(storage, { ...DEFAULTS, base: 5, reveal: 'phrase' })
+    expect(loadSettings(storage)).toEqual({ ...DEFAULTS, base: 5, reveal: 'phrase' })
     expect(loadSettings({ getItem: () => '{oups' })).toEqual(DEFAULTS)
   })
 
@@ -85,7 +85,7 @@ describe('réglages', () => {
     expect(needsRestart(DEFAULTS, { ...DEFAULTS, range: 100 })).toBe(true)
     expect(needsRestart(DEFAULTS, { ...DEFAULTS, exactN: 12 })).toBe(false)
     expect(needsRestart({ ...DEFAULTS, range: 'exact' }, { ...DEFAULTS, range: 'exact', exactN: 12 })).toBe(true)
-    expect(needsRestart(DEFAULTS, { ...DEFAULTS, showN: true, tally: false, openLayout: 'grid' })).toBe(false)
+    expect(needsRestart(DEFAULTS, { ...DEFAULTS, reveal: 'table', tally: false, openLayout: 'grid' })).toBe(false)
   })
 
   it('N précis, ou tiré dans la plage', () => {

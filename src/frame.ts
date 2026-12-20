@@ -6,10 +6,11 @@
 import { DURATION, poseAt, posesAt, transition, type Pose, type Transition } from './anim'
 import { clampPan, fitScale, NO_PAN, viewOf, type Pan, type View } from './camera'
 import { bindInput, type Input } from './input'
-import { isFinished, MAX_BASE, MIN_BASE, type Collection } from './model'
+import { createRng, isFinished, MAX_BASE, MIN_BASE, type Collection } from './model'
 import type { Panel } from './panel'
 import { drawnOf, Renderer, type Drawn } from './renderer'
-import { renderSelection, renderTally } from './tally'
+import type { Reveal } from './settings'
+import { renderPhrase, renderSelection, renderTally } from './tally'
 
 export interface FrameHost {
   /** Échelle commune de la vue (px par unité du monde). */
@@ -20,7 +21,6 @@ export interface FrameHost {
   activate: (frame: Frame) => void
   /** Quelque chose a changé : redessiner et remettre l'interface à jour. */
   changed: () => void
-  quickKeys: () => boolean
   spaceHeld: () => boolean
   reducedMotion: () => boolean
   /** Base choisie dans le sélecteur du cadre. */
@@ -29,7 +29,8 @@ export interface FrameHost {
 }
 
 export interface Display {
-  readonly revealed: boolean
+  /** Ce qu'on voit de N : rien (tableau à « ? »), une phrase, ou le tableau entier. */
+  readonly reveal: Reveal
   readonly tally: boolean
   readonly selectionCounter: boolean
   /** Afficher le sélecteur de base (bases propres à chaque cadre). */
@@ -48,6 +49,9 @@ export class Frame {
   private sceneDirty = true
   private overlayDirty = true
   private wasFinished = false
+  /** La phrase garde son ordre tant que la collection ne change pas (ni zoom ni sélection ne la mélangent). */
+  private phrase: { collection: Collection; seed: number; finished: boolean } | null = null
+  private phraseSeed = 1
   private tallyEl: HTMLElement
   private selectionEl: HTMLElement
   private baseEl: HTMLSelectElement
@@ -87,7 +91,6 @@ export class Frame {
       },
       overview: () => host.overview(),
       dropping: (shown) => { this.pendingShown = shown },
-      quickKeys: host.quickKeys,
       spaceHeld: host.spaceHeld,
       activate: () => host.activate(this),
     })
@@ -192,15 +195,27 @@ export class Frame {
     const baseLabel = this.baseEl.parentElement!
     baseLabel.hidden = !d.ownBase
     if (d.ownBase) this.baseEl.value = String(c.base)
-    this.tallyEl.hidden = !d.tally
-    if (d.tally) renderTally(this.tallyEl, c, d.revealed, finished)
-    if (d.selectionCounter) renderSelection(this.selectionEl, c, this.panel.selection, d.revealed)
+    // Caché : le tableau à « ? » (s'il est demandé) ; phrase : la phrase à sa place ; tableau : tous les nombres.
+    const showTally = d.reveal === 'table' || (d.reveal === 'none' && d.tally)
+    this.tallyEl.hidden = !showTally && d.reveal !== 'phrase'
+    if (showTally) {
+      this.phrase = null
+      renderTally(this.tallyEl, c, d.reveal === 'table', finished)
+    } else if (d.reveal === 'phrase') {
+      const p = this.phrase
+      if (!p || p.collection !== c || p.finished !== finished) {
+        const seed = p && p.collection === c ? p.seed : this.phraseSeed++
+        this.phrase = { collection: c, seed, finished }
+        renderPhrase(this.tallyEl, c, createRng(seed), finished)
+      }
+    }
+    if (d.selectionCounter) renderSelection(this.selectionEl, c, this.panel.selection, d.reveal !== 'none')
     else this.selectionEl.hidden = true
     if (finished && !this.wasFinished) {
       this.tallyEl.classList.remove('arrived')
       void this.tallyEl.offsetWidth
       this.tallyEl.classList.add('arrived')
-      this.host.announce(d.tally ? 'Collection finie : le tableau donne l’écriture de N.' : 'Collection finie.')
+      this.host.announce(showTally ? 'Collection finie : le tableau donne l’écriture de N.' : 'Collection finie.')
     }
     this.wasFinished = finished
   }

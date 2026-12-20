@@ -91,7 +91,16 @@ N est masqué par défaut. Or un compteur exact le trahirait : au départ, « 34
 - le compteur de sélection affiche « 7 / 10 », puis « au moins 10 » ;
 - aucun texte accessible, titre de page ou message ne contient N.
 
-Quand N est affiché, les nombres exacts sont donnés partout.
+**Voir N**, trois niveaux (bouton œil de la barre, qui les fait défiler, et réglages) ; « N = … » ne s'affiche jamais :
+
+| Niveau | Bas de chaque cadre | Icône |
+|---|---|---|
+| caché (par défaut) | le tableau à « ? » ci-dessus (rien si « Tableau de comptage » est décoché) | `eye-off` |
+| phrase | une phrase à la place du tableau : « 2 cartons [icône] et 3 œufs [icône] et 1 camion [icône] » | `message-square-text` |
+| tableau | le tableau avec tous ses nombres, même 370 lots non rangés | `table` |
+
+- La phrase donne chaque rang présent (rangs à 0 omis), son nombre, son nom accordé (1 œuf, 3 œufs) et son icône dans la couleur du rang. L'ordre des termes est tiré au hasard et change à chaque geste qui modifie la collection ; elle vaut toujours N.
+- Aux niveaux phrase et tableau, le compteur de sélection donne les nombres exacts.
 
 ## 6. Formes et disposition
 
@@ -134,19 +143,19 @@ Quand N est affiché, les nombres exacts sont donnés partout.
 
 ## 7. Interface
 
-**Barre** (en haut) : nouveau tirage, recommencer, nombre de cadres, ranger, annuler, rétablir, vue d'ensemble, afficher ou masquer N, plein écran, réglages.
+**Barre** (en haut) : nouveau tirage, recommencer, nombre de cadres, ranger, annuler, rétablir, vue d'ensemble, voir N (3 niveaux), plein écran, réglages. « Tout ranger » (baguette, `wand-sparkles`) suit « Ranger ».
 
 - « Recommencer » revient aux objets de départ, au même endroit. C'est une action comme une autre : elle s'annule, sans confirmation. « Nouveau tirage » tire un autre N.
-- **Tableau de comptage** (en bas) : une colonne par ordre, du plus grand présent jusqu'aux objets, chacune sous la silhouette de son ordre. Il se lit comme l'écriture de N. Avec N affiché, « N = 347 » à sa gauche (et la base si b ≠ 10).
+- **Tableau de comptage** (en bas) : une colonne par ordre, du plus grand présent jusqu'aux objets, chacune sous la silhouette de son ordre. Il se lit comme l'écriture de N.
 - **Compteur de sélection** : il flotte au bas de la scène, une pastille par ordre sélectionné (« 7 / 10 », « au moins 10 »).
-- Rangement rapide au clavier (a, z, e, r, t… : jusqu'au rang 1, 2, 3…) : seulement quand N est affiché, car il donne l'écriture de N d'un coup.
+- **Tout ranger** (toujours actif) : le bouton ouvre un menu, une ligne par rang de la base du cadre actif, avec son icône et sa touche : « jusqu'aux cartons de 100 œufs   z ». Il range tout le cadre actif jusqu'à ce rang (ou au plus haut possible), et s'annule. Le menu liste tous les rangs de la base, pas seulement ceux que N atteint, pour ne rien trahir. Au clavier : a, z, e, r, t… (rangs 1, 2, 3…), et dans le menu flèches, Entrée, Échap.
 
 **Modale de réglages** (élément `<dialog>`, jamais `alert` ni `confirm`) :
 
 | Réglage | Choix | Par défaut |
 |---|---|---|
 | Plage de tirage | jusqu'à 100, 1 000 ou 10 000 ; ou un N précis | jusqu'à 1 000 ◆ |
-| Afficher N | oui, non | non |
+| Voir N | caché, phrase, tableau | caché |
 | Tableau de comptage | oui, non | oui ◆ |
 | Compteur de sélection | oui, non | oui ◆ |
 | Base b | de 2 à 12 | 10 |
@@ -163,7 +172,7 @@ Quand N est affiché, les nombres exacts sont donnés partout.
 - Les N des cadres sont toujours différents : il s'agit de comparer des collections différentes, rangées par regroupements successifs.
 - « Proches » : même nombre de chiffres, et deux chiffres échangés (1 304 et 1 340) ou un écart d'au plus 5 %. Avec un N précis, il va au premier cadre et les autres en sont proches.
 
-**Fin de collection** : signal visuel discret, sans confettis ni score : le tableau de comptage passe au vert, avec un halo bref. Il se lit alors comme l'écriture de N en base b. N reste masqué s'il l'était : c'est l'élève qui lit l'écriture, « Afficher N » permet de vérifier. Les colonnes contiennent des nombres (10 et 11 possibles en base 12), jamais de lettres.
+**Fin de collection** : signal visuel discret, sans confettis ni score : le tableau de comptage passe au vert, avec un halo bref. Il se lit alors comme l'écriture de N en base b. N reste caché s'il l'était : c'est l'élève qui lit l'écriture ; « Voir N » permet de vérifier. La phrase passe aussi au vert. Les colonnes contiennent des nombres (10 et 11 possibles en base 12), jamais de lettres.
 
 **Apparence.**
 - Thème sombre du dépôt de référence, lisible en vidéoprojection.

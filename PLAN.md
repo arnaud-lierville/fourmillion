@@ -82,7 +82,7 @@ Critères : un objet mesure le même nombre de pixels dans tous les cadres, à t
 
 ## Étape 6 — Publication
 
-- [ ] README court, favicon.
+- [x] README court, favicon.
 - [ ] Dépôt GitHub et GitHub Pages, après accord d'Arnaud.
 - [ ] Essai sur tablette et en vidéoprojection.
 

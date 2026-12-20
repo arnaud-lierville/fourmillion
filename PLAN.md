@@ -83,7 +83,7 @@ Critères : un objet mesure le même nombre de pixels dans tous les cadres, à t
 ## Étape 6 — Publication
 
 - [x] README court, favicon.
-- [ ] Dépôt GitHub et GitHub Pages, après accord d'Arnaud.
+- [x] Dépôt GitHub et GitHub Pages, après accord d'Arnaud.
 - [ ] Essai sur tablette et en vidéoprojection.
 
 ## Plus tard, peut-être
@@ -137,3 +137,4 @@ Décisions prises en cours de route : date, choix, raison.
 - 2026-12-20 — Bouton Aide (`info`, touche « ? ») tout à droite : modale courte pour l'élève, sans rien qui dévoile N ni raccourci de rangement. Icône `info` et non « ? », déjà pris par le niveau « tableau à ? ». Barre en 375 px : boutons de 28 px pour faire place au douzième.
 - 2026-12-20 — Licence MIT, au nom d'Arnaud Lierville. Raison : app de classe faite pour circuler librement.
 - 2026-12-20 — Mode clair / sombre : celui du système jusqu'au premier choix, puis conservé ; bouton soleil/lune entre Réglages et Aide ; scène avec sa palette claire (œufs roux, boîtes plus foncées). Barre en 375 px : boutons de 26 px pour 13 boutons.
+- 2026-12-20 — Publication : dépôt arnaud-lierville/fourmillion, GitHub Pages par GitHub Actions (tests puis build à chaque push sur main), workflow repris du dépôt de référence.

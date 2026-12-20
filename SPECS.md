@@ -125,7 +125,7 @@ Quand N est affiché, les nombres exacts sont donnés partout.
 
 ## 7. Interface
 
-**Barre** (en haut) : nouveau tirage, recommencer, ranger, annuler, rétablir, vue d'ensemble, afficher ou masquer N, plein écran, réglages ; nombre de cadres (1 à 4) à l'étape 5.
+**Barre** (en haut) : nouveau tirage, recommencer, nombre de cadres, ranger, annuler, rétablir, vue d'ensemble, afficher ou masquer N, plein écran, réglages.
 
 - « Recommencer » revient aux objets de départ, au même endroit. C'est une action comme une autre : elle s'annule, sans confirmation. « Nouveau tirage » tire un autre N.
 - **Tableau de comptage** (en bas) : une colonne par ordre, du plus grand présent jusqu'aux objets, chacune sous la silhouette de son ordre. Il se lit comme l'écriture de N. Avec N affiché, « N = 347 » à sa gauche (et la base si b ≠ 10).
@@ -142,16 +142,17 @@ Quand N est affiché, les nombres exacts sont donnés partout.
 | Compteur de sélection | oui, non | oui ◆ |
 | Base b | de 2 à 12 | 10 |
 | Même base dans tous les cadres | oui, non | oui |
-| Tirage des cadres | indépendants, proches, identiques | indépendants ◆ |
+| Tirage des cadres | indépendants, proches | indépendants ◆ |
 | Ouverture d'une boîte | en désordre, en grille | en désordre |
 
 - Les réglages sont conservés dans le navigateur.
-- Changer N ou b recommence les cadres concernés ; la modale le dit avant de valider.
+- Changer N, la base commune ou le tirage des cadres recommence tous les cadres ; la modale le dit avant de valider.
 
 **Tirage.**
 - Au hasard dans la tranche haute de la plage : 20 à 100, 101 à 1 000, 1 001 à 10 000. ◆
 - Le total des cadres ne dépasse pas 10 000 objets : avec 2 cadres, N va jusqu'à 5 000, avec 4 jusqu'à 2 500. ◆
-- « Proches » : même nombre de chiffres et écart faible, ou deux chiffres échangés (1 304 et 1 340).
+- Les N des cadres sont toujours différents : il s'agit de comparer des collections différentes, rangées par regroupements successifs.
+- « Proches » : même nombre de chiffres, et deux chiffres échangés (1 304 et 1 340) ou un écart d'au plus 5 %. Avec un N précis, il va au premier cadre et les autres en sont proches.
 
 **Fin de collection** : signal visuel discret, sans confettis ni score : le tableau de comptage passe au vert, avec un halo bref. Il se lit alors comme l'écriture de N en base b. N reste masqué s'il l'était : c'est l'élève qui lit l'écriture, « Afficher N » permet de vérifier. Les colonnes contiennent des nombres (10 et 11 possibles en base 12), jamais de lettres.
 
@@ -166,8 +167,9 @@ Quand N est affiché, les nombres exacts sont donnés partout.
 
 - Paysage : côte à côte pour 2 et 3 cadres, 2 × 2 pour 4. Portrait : empilés, 2 × 2 pour 4.
 - Chaque cadre a sa collection, sa sélection et son historique. Un lasso ne sort pas de son cadre.
-- Le clavier et les boutons agissent sur le dernier cadre utilisé, qui est signalé.
-- Si les bases diffèrent, chaque cadre affiche la sienne.
+- Le nombre de cadres se choisit avec un bouton de la barre, qui passe de 1 à 2, 3, 4, puis 1 ; son icône montre la disposition.
+- Le clavier et les boutons agissent sur le dernier cadre utilisé, qui est signalé. « Nouveau tirage » fait exception : il retire tous les cadres ensemble.
+- Si les bases diffèrent (« Même base dans tous les cadres : non »), chaque cadre affiche un sélecteur « b = … » ; changer la base recommence ce cadre, avec le même N.
 - Changer le nombre de cadres conserve les collections encore affichées, sauf celles qui dépassent la nouvelle limite : elles sont retirées au sort.
 
 ## 9. Technique
@@ -192,7 +194,8 @@ Quand N est affiché, les nombres exacts sont donnés partout.
 | `camera.ts` | vue d'ensemble, zoom, déplacement de la vue |
 | `renderer.ts` | dessin |
 | `input.ts` | souris, doigt, clavier |
-| `panel.ts` | un cadre : collection, sélection, historique, vue |
+| `panel.ts` | un cadre : collection, sélection, historique |
+| `frame.ts` | un cadre à l'écran : scène, gestes, animation, tableau |
 | `settings.ts` | réglages et modale |
 | `text.ts`, `tooltip.ts` | textes, infobulles |
 | `tally.ts` | tableau de comptage, compteur de sélection |

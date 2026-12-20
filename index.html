@@ -7,11 +7,12 @@
     <title>Fourmillion</title>
   </head>
   <body>
-    <!-- Icônes Lucide (ISC), recopiées de la source officielle : dices, rotate-ccw, package-plus, undo-2, redo-2, scan, eye, eye-off, expand, shrink, settings, x -->
+    <!-- Icônes Lucide (ISC), recopiées de la source officielle : dices, rotate-ccw, square, columns-2, columns-3, layout-grid, package-plus, undo-2, redo-2, scan, eye, eye-off, expand, shrink, settings, x -->
     <header class="bar" role="toolbar" aria-label="Actions">
       <button id="new" type="button" class="icon" data-tip="Nouveau tirage" aria-label="Nouveau tirage"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="12" height="12" x="2" y="10" rx="2" ry="2" /><path d="m17.92 14 3.5-3.5a2.24 2.24 0 0 0 0-3l-5-4.92a2.24 2.24 0 0 0-3 0L10 6" /><path d="M6 18h.01" /><path d="M10 14h.01" /><path d="M15 6h.01" /><path d="M18 9h.01" /></svg></button>
       <button id="restart" type="button" class="icon" data-tip="Recommencer" aria-label="Recommencer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /></svg></button>
       <span class="sep" aria-hidden="true"></span>
+      <button id="frames-count" type="button" class="icon" data-tip="Cadres : 1" aria-label="Nombre de cadres : 1"><svg class="n1" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" /></svg><svg class="n2" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" /><path d="M12 3v18" /></svg><svg class="n3" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" /><path d="M9 3v18" /><path d="M15 3v18" /></svg><svg class="n4" viewBox="0 0 24 24" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1" /><rect width="7" height="7" x="14" y="3" rx="1" /><rect width="7" height="7" x="14" y="14" rx="1" /><rect width="7" height="7" x="3" y="14" rx="1" /></svg></button>
       <button id="group" type="button" class="icon" data-tip="Ranger (Entrée)" aria-label="Ranger"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22V12" /><path d="M16 17h6" /><path d="M19 14v6" /><path d="M21 10.535V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.729l7 4a2 2 0 0 0 2 .001l1.675-.955" /><path d="M3.29 7 12 12l8.71-5" /><path d="m7.5 4.27 8.997 5.148" /></svg></button>
       <button id="undo" type="button" class="icon" data-tip="Annuler" aria-label="Annuler"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11" /></svg></button>
       <button id="redo" type="button" class="icon" data-tip="Rétablir" aria-label="Rétablir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5" /><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5 5.5 5.5 0 0 0 9.5 20H13" /></svg></button>
@@ -21,15 +22,8 @@
       <button id="fullscreen" type="button" class="icon" aria-pressed="false" data-tip="Plein écran" aria-label="Plein écran"><svg class="when-off" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 15 6 6" /><path d="m15 9 6-6" /><path d="M21 16v5h-5" /><path d="M21 8V3h-5" /><path d="M3 16v5h5" /><path d="m3 21 6-6" /><path d="M3 8V3h5" /><path d="M9 9 3 3" /></svg><svg class="when-on" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 15 6 6m-6-6v4.8m0-4.8h4.8" /><path d="M9 19.8V15m0 0H4.2M9 15l-6 6" /><path d="M15 4.2V9m0 0h4.8M15 9l6-6" /><path d="M9 4.2V9m0 0H4.2M9 9 3 3" /></svg></button>
       <button id="settings" type="button" class="icon" data-tip="Réglages" aria-label="Réglages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /><circle cx="12" cy="12" r="3" /></svg></button>
     </header>
-    <main class="stage">
-      <!-- Scène : le canevas fixe, puis le canevas superposé (lasso, éléments déplacés, animations). -->
-      <canvas id="scene" aria-hidden="true"></canvas>
-      <canvas id="overlay" aria-hidden="true"></canvas>
-    </main>
-    <footer class="tally-bar">
-      <div id="selection" class="selection" aria-live="polite" hidden></div>
-      <div id="tally" class="tally"></div>
-    </footer>
+    <!-- Les cadres (1 à 4), créés par frame.ts. -->
+    <main id="frames" class="frames"></main>
     <div id="announce" class="sr-only" aria-live="polite"></div>
 
     <dialog id="settings-dialog" aria-labelledby="settings-title">
@@ -50,6 +44,7 @@
         </fieldset>
         <fieldset>
           <legend>Base</legend>
+          <label class="check"><input type="checkbox" name="sameBase" />Même base dans tous les cadres</label>
           <label class="inline">b = <select name="base"><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option></select></label>
         </fieldset>
         <fieldset>
@@ -59,13 +54,20 @@
           <label class="check"><input type="checkbox" name="selectionCounter" />Compteur de sélection</label>
         </fieldset>
         <fieldset>
+          <legend>Tirage des cadres</legend>
+          <div class="segmented">
+            <label><input type="radio" name="drawMode" value="independent" />indépendants</label>
+            <label><input type="radio" name="drawMode" value="near" />proches</label>
+          </div>
+        </fieldset>
+        <fieldset>
           <legend>Ouverture d’une boîte</legend>
           <div class="segmented">
             <label><input type="radio" name="openLayout" value="scatter" />en désordre</label>
             <label><input type="radio" name="openLayout" value="grid" />en grille</label>
           </div>
         </fieldset>
-        <p class="warning" data-restart hidden>Valider recommencera la collection, avec un nouveau tirage.</p>
+        <p class="warning" data-restart hidden>Valider recommencera les cadres, avec un nouveau tirage.</p>
         <footer>
           <button type="submit" value="cancel">Annuler</button>
           <button type="submit" value="ok" class="primary">Valider</button>

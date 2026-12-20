@@ -1,13 +1,10 @@
 import './style.css'
-import { DURATION, poseAt, posesAt, transition, type Pose, type Transition } from './anim'
-import { clampCamera, OVERVIEW, panBy, viewOf, zoomAt, type Camera } from './camera'
+import { clampPan, clampZoom, zoomPan } from './camera'
+import { Frame, type FrameHost } from './frame'
 import { orderToProcess } from './group'
-import { bindInput } from './input'
-import { createRng, isFinished, MAX_BASE, MIN_BASE, MAX_TOTAL } from './model'
+import { createRng, MAX_BASE, MAX_TOTAL, MIN_BASE } from './model'
 import { Panel } from './panel'
-import { drawnOf, Renderer, type Drawn } from './renderer'
-import { bindSettingsDialog, drawFor, loadSettings, needsRestart, saveSettings, type Settings } from './settings'
-import { renderSelection, renderTally } from './tally'
+import { baseOf, bindSettingsDialog, drawAll, drawOther, loadSettings, MAX_PANELS, needsRestart, saveSettings, type Settings } from './settings'
 import { setupTooltips } from './tooltip'
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
@@ -15,105 +12,160 @@ const storage = (() => { try { return localStorage } catch { return null } })()
 let settings = loadSettings(storage)
 
 /**
- * Pour le développement et les essais : l'adresse peut imposer N, b et la graine du premier tirage,
- * par exemple ?n=347&b=10&seed=1. Ces valeurs ne sont pas conservées.
+ * Pour le développement et les essais : l'adresse peut imposer N, b et la graine du premier tirage
+ * (premier cadre), par exemple ?n=347&b=10&seed=1. Ces valeurs ne sont pas conservées.
  */
 const params = new URLSearchParams(location.search)
-const forced = {
-  n: Number(params.get('n')) || null,
-  base: Number(params.get('b')) || null,
-  seed: Number(params.get('seed')) || null,
+const forced = { n: Number(params.get('n')) || null, base: Number(params.get('b')) || null, seed: Number(params.get('seed')) || null }
+
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
+const randomSeed = () => crypto.getRandomValues(new Uint32Array(1))[0]
+const framesEl = $('frames')
+const announceEl = $('announce')
+
+const frames: Frame[] = []
+let active: Frame | null = null
+/** Zoom commun : 1 = vue d'ensemble du cadre le plus contraint. */
+let zoom = 1
+let spaceHeld = false
+
+/** Échelle de la vue d'ensemble : celle du cadre le plus contraint, pour qu'un objet ait partout la même taille. */
+const overviewScale = () => Math.min(...frames.map((f) => f.fit()))
+const scale = () => {
+  const s0 = overviewScale()
+  return s0 * clampZoom(zoom, s0)
 }
 
-const renderer = new Renderer($('scene'), $('overlay'))
-renderer.resize()
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
-
-const randomSeed = () => crypto.getRandomValues(new Uint32Array(1))[0]
-
-/** Nouveau tirage : un nouveau N (ou le N précis) dans la base réglée. */
-function createPanel(first = false): Panel {
-  const seed = (first && forced.seed) || randomSeed()
-  const base = first && forced.base ? Math.min(MAX_BASE, Math.max(MIN_BASE, forced.base)) : settings.base
-  const n = first && forced.n ? Math.min(MAX_TOTAL, Math.max(1, forced.n)) : drawFor(settings, createRng(seed))
-  const p = new Panel(n, base, renderer.width / Math.max(1, renderer.height), seed)
+function makePanel(n: number, base: number, aspect: number, seed = randomSeed()): Panel {
+  const p = new Panel(n, base, aspect, seed)
   p.openLayout = settings.openLayout
-  p.onChange = animate
   return p
 }
 
-let panel: Panel
-let camera: Camera = OVERVIEW
-const size = () => [panel.world, renderer.width, renderer.height] as const
-const view = () => viewOf(panel.world, renderer.width, renderer.height, clampCamera(camera, ...size()))
+// --- Dessin ---
 
-// --- Dessin et animations ---
-
-let sceneDirty = true
-let overlayDirty = true
 let frame = 0
 const schedule = () => {
   if (!frame) frame = requestAnimationFrame(draw)
 }
-const redraw = (scene: boolean) => {
-  if (scene) sceneDirty = true
-  overlayDirty = true
-  schedule()
-  updateInterface()
-}
-
-/** Animation en cours : le modèle a déjà changé, elle ne fait que le rejoindre. */
-let anim: { tr: Transition; start: number } | null = null
-/** Poses de départ fournies par le geste (éléments lâchés là où on les voit). */
-let pendingShown: Map<number, Pose> | null = null
-const progress = (now: number) => (anim ? (now - anim.start) / DURATION : 1)
-
-function animate(before: Panel['collection'], after: Panel['collection']) {
-  const shown = anim ? posesAt(anim.tr, progress(performance.now())) : new Map<number, Pose>()
-  if (pendingShown) for (const [id, p] of pendingShown) shown.set(id, p)
-  pendingShown = null
-  anim = reducedMotion.matches ? null : { tr: transition(before, after, shown), start: performance.now() }
-  redraw(true)
-}
-
 function draw(now: number) {
   frame = 0
-  const v = view()
-  const t = progress(now)
-  if (anim && t >= 1) {
-    anim = null
-    sceneDirty = true
-  }
-  const drag = gesture.drag
-  if (sceneDirty) {
-    const hidden = new Set<number>(drag?.ids ?? [])
-    if (anim) for (const id of anim.tr.animated) hidden.add(id)
-    renderer.drawScene(panel.collection, panel.selection, panel.world, v, hidden)
-    sceneDirty = false
-  }
-  if (overlayDirty || anim) {
-    const drawn: Drawn[] = []
-    if (anim) {
-      for (const s of anim.tr.sprites) {
-        const p = poseAt(s, t)
-        if (p) drawn.push({ it: s.item, ...p, selected: panel.selection.has(s.item.id) })
-      }
-    }
-    if (drag) {
-      const ids = new Set(drag.ids)
-      for (const it of panel.collection.items) if (ids.has(it.id)) drawn.push(drawnOf(it, panel.selection.has(it.id), drag.dx, drag.dy))
-    }
-    renderer.drawOverlay(v, panel.collection.base, { lasso: gesture.lasso, drawn })
-    overlayDirty = false
-  }
-  if (anim) schedule()
+  let animating = false
+  for (const f of frames) animating = f.draw(now) || animating
+  if (animating) schedule()
 }
 
-// --- Interface : barre, tableau, compteur ---
+let interfaceQueued = false
+const changed = () => {
+  schedule()
+  if (!interfaceQueued) {
+    interfaceQueued = true
+    queueMicrotask(() => { interfaceQueued = false; updateInterface() })
+  }
+}
+
+const host: FrameHost = {
+  scale,
+  zoomAt: (target, k, x, y) => {
+    const s0 = overviewScale()
+    const before = s0 * clampZoom(zoom, s0)
+    zoom = clampZoom(zoom * k, s0)
+    const ratio = (s0 * zoom) / before
+    // Zoom commun : le point visé reste sous le pointeur dans ce cadre ; les autres gardent leur centre.
+    for (const f of frames) {
+      const p = f === target ? zoomPan(f.pan, f.width, f.height, ratio, x, y) : zoomPan(f.pan, f.width, f.height, ratio)
+      f.pan = clampPan(p, f.panel.world, f.width, f.height, s0 * zoom)
+      f.redraw(true)
+    }
+  },
+  overview: () => {
+    zoom = 1
+    for (const f of frames) { f.pan = { x: 0, y: 0 }; f.redraw(true) }
+  },
+  activate: (f) => {
+    if (active !== f) { active = f; changed() }
+  },
+  changed,
+  quickKeys: () => import.meta.env.DEV || settings.showN,
+  spaceHeld: () => spaceHeld,
+  reducedMotion: () => reducedMotion.matches,
+  setBase: (f, base) => {
+    const i = frames.indexOf(f)
+    const bases = [...settings.bases]
+    bases[i] = base
+    settings = { ...settings, bases }
+    saveSettings(storage, settings)
+    // Même N, autre base : le cadre recommence.
+    f.setPanel(makePanel(f.panel.collection.n, base, f.aspect))
+    host.activate(f)
+  },
+  announce: (text) => { announceEl.textContent = text },
+}
+
+// --- Cadres ---
+
+/** Disposition pour `count` cadres : les cadres en trop sont retirés, les autres se mesurent à nouveau. */
+function layout(count: number) {
+  framesEl.className = `frames n-${count}`
+  while (frames.length > count) frames.pop()!.el.remove()
+  for (const f of frames) f.resize()
+}
+
+/** Nouveau tirage : tous les cadres ensemble, pour garder leur lien (N différents, proches ou non). */
+function newDraw(first = false) {
+  const count = settings.panels
+  layout(count)
+  const seed = (first && forced.seed) || randomSeed()
+  const ns = drawAll(settings, createRng(seed), count)
+  if (first && forced.n) ns[0] = Math.min(Math.floor(MAX_TOTAL / count), Math.max(1, forced.n))
+  for (let i = 0; i < count; i++) {
+    const base = i === 0 && first && forced.base ? Math.min(MAX_BASE, Math.max(MIN_BASE, forced.base)) : baseOf(settings, i)
+    const s = i === 0 ? seed : randomSeed()
+    if (frames[i]) frames[i].setPanel(makePanel(ns[i], base, frames[i].aspect, s))
+    else frames.push(new Frame(host, framesEl, (aspect) => makePanel(ns[i], base, aspect, s)))
+  }
+  afterLayout()
+}
+
+/**
+ * Change le nombre de cadres : les collections encore affichées sont gardées, sauf celles qui
+ * dépassent la nouvelle limite (10 000 objets en tout) : elles sont retirées au sort.
+ */
+function setPanelCount(count: number) {
+  settings = { ...settings, panels: count }
+  saveSettings(storage, settings)
+  layout(count)
+  const limit = Math.floor(MAX_TOTAL / count)
+  const rng = createRng(randomSeed())
+  const taken = frames.map((f) => f.panel.collection.n).filter((n) => n <= limit)
+  const first = taken[0] ?? drawAll(settings, rng, count)[0]
+  frames.forEach((f, i) => {
+    if (f.panel.collection.n <= limit) return
+    const n = i === 0 && !taken.length ? first : drawOther(settings, rng, count, first, taken)
+    taken.push(n)
+    f.setPanel(makePanel(n, baseOf(settings, i), f.aspect))
+  })
+  for (let i = frames.length; i < count; i++) {
+    const n = taken.length ? drawOther(settings, rng, count, first, taken) : first
+    taken.push(n)
+    frames.push(new Frame(host, framesEl, (aspect) => makePanel(n, baseOf(settings, i), aspect)))
+  }
+  afterLayout()
+}
+
+function afterLayout() {
+  zoom = 1
+  for (const f of frames) { f.pan = { x: 0, y: 0 }; f.redraw(true) }
+  if (!active || !frames.includes(active)) active = frames[0]
+  changed()
+}
+
+// --- Barre ---
 
 const buttons = {
   new: $<HTMLButtonElement>('new'),
   restart: $<HTMLButtonElement>('restart'),
+  frames: $<HTMLButtonElement>('frames-count'),
   group: $<HTMLButtonElement>('group'),
   undo: $<HTMLButtonElement>('undo'),
   redo: $<HTMLButtonElement>('redo'),
@@ -122,63 +174,54 @@ const buttons = {
   fullscreen: $<HTMLButtonElement>('fullscreen'),
   settings: $<HTMLButtonElement>('settings'),
 }
-const tallyEl = $('tally')
-const selectionEl = $('selection')
-const announce = $('announce')
 const tips = setupTooltips()
-
-// Raccourcis dans les infobulles : ⌘ sur Mac, Ctrl ailleurs.
 const mac = /Mac|iPhone|iPad/.test(navigator.platform)
 buttons.undo.dataset.tip = `Annuler (${mac ? '⌘Z' : 'Ctrl+Z'})`
 buttons.redo.dataset.tip = `Rétablir (${mac ? '⇧⌘Z' : 'Ctrl+Maj+Z'})`
 if (!document.fullscreenEnabled) buttons.fullscreen.hidden = true
 
-let wasFinished = false
+const setLabel = (b: HTMLButtonElement, text: string) => {
+  b.dataset.tip = text
+  b.setAttribute('aria-label', text)
+  tips.refresh(b)
+}
 
 function updateInterface() {
-  const c = panel.collection
-  const finished = isFinished(c)
-  const revealed = settings.showN
-  buttons.undo.disabled = !panel.canUndo
-  buttons.redo.disabled = !panel.canRedo
-  buttons.group.disabled = orderToProcess(c, panel.selection) === null
-  buttons.restart.disabled = panel.atStart
-  buttons.reveal.setAttribute('aria-pressed', String(revealed))
-  buttons.reveal.dataset.tip = revealed ? 'Masquer N' : 'Afficher N'
-  buttons.reveal.setAttribute('aria-label', buttons.reveal.dataset.tip)
-  tips.refresh(buttons.reveal)
-
-  tallyEl.hidden = !settings.tally
-  if (settings.tally) renderTally(tallyEl, c, revealed, finished)
-  if (settings.selectionCounter) renderSelection(selectionEl, c, panel.selection, revealed)
-  else selectionEl.hidden = true
-
-  // Fin de collection : signal discret, une seule fois par arrivée. N n'est jamais annoncé.
-  if (finished && !wasFinished) {
-    tallyEl.classList.remove('arrived')
-    void tallyEl.offsetWidth
-    tallyEl.classList.add('arrived')
-    announce.textContent = settings.tally ? 'Collection finie : le tableau donne l’écriture de N.' : 'Collection finie.'
+  const f = active ?? frames[0]
+  if (!f) return
+  const p = f.panel
+  const multi = frames.length > 1
+  buttons.undo.disabled = !p.canUndo
+  buttons.redo.disabled = !p.canRedo
+  buttons.group.disabled = orderToProcess(p.collection, p.selection) === null
+  buttons.restart.disabled = p.atStart
+  buttons.frames.dataset.count = String(frames.length)
+  setLabel(buttons.frames, `Cadres : ${frames.length} (changer)`)
+  buttons.reveal.setAttribute('aria-pressed', String(settings.showN))
+  setLabel(buttons.reveal, settings.showN ? 'Masquer N' : 'Afficher N')
+  for (const fr of frames) {
+    fr.update({
+      revealed: settings.showN,
+      tally: settings.tally,
+      selectionCounter: settings.selectionCounter,
+      ownBase: !settings.sameBase,
+      active: multi && fr === f,
+    })
   }
-  if (!finished) announce.textContent = ''
-  wasFinished = finished
 }
 
-function newDraw(first = false) {
-  panel = createPanel(first)
-  camera = OVERVIEW
-  anim = null
-  wasFinished = isFinished(panel.collection)
-  redraw(true)
+/** Les boutons agissent sur le cadre actif. */
+const onActive = (act: (p: Panel) => boolean) => () => {
+  const f = active ?? frames[0]
+  if (act(f.panel)) f.redraw(true)
 }
-
-const act = (done: boolean) => { if (done) redraw(true) }
 buttons.new.addEventListener('click', () => newDraw())
-buttons.restart.addEventListener('click', () => act(panel.restart()))
-buttons.group.addEventListener('click', () => act(panel.group() !== null))
-buttons.undo.addEventListener('click', () => act(panel.undo()))
-buttons.redo.addEventListener('click', () => act(panel.redo()))
-buttons.overview.addEventListener('click', () => { camera = OVERVIEW; redraw(true) })
+buttons.restart.addEventListener('click', onActive((p) => p.restart()))
+buttons.group.addEventListener('click', onActive((p) => p.group() !== null))
+buttons.undo.addEventListener('click', onActive((p) => p.undo()))
+buttons.redo.addEventListener('click', onActive((p) => p.redo()))
+buttons.frames.addEventListener('click', () => setPanelCount((frames.length % MAX_PANELS) + 1))
+buttons.overview.addEventListener('click', () => host.overview())
 buttons.reveal.addEventListener('click', () => applySettings({ ...settings, showN: !settings.showN }))
 buttons.fullscreen.addEventListener('click', () => {
   if (document.fullscreenElement) void document.exitFullscreen()
@@ -187,8 +230,7 @@ buttons.fullscreen.addEventListener('click', () => {
 document.addEventListener('fullscreenchange', () => {
   const on = document.fullscreenElement !== null
   buttons.fullscreen.setAttribute('aria-pressed', String(on))
-  buttons.fullscreen.dataset.tip = on ? 'Quitter le plein écran' : 'Plein écran'
-  buttons.fullscreen.setAttribute('aria-label', buttons.fullscreen.dataset.tip)
+  setLabel(buttons.fullscreen, on ? 'Quitter le plein écran' : 'Plein écran')
 })
 
 function applySettings(next: Settings) {
@@ -197,31 +239,39 @@ function applySettings(next: Settings) {
   saveSettings(storage, settings)
   if (restart) newDraw()
   else {
-    panel.openLayout = settings.openLayout
-    redraw(false)
+    for (const f of frames) f.panel.openLayout = settings.openLayout
+    changed()
   }
 }
 const dialog = bindSettingsDialog($<HTMLDialogElement>('settings-dialog'), () => settings, applySettings)
 buttons.settings.addEventListener('click', dialog.open)
 
-// --- Gestes ---
+// --- Clavier : il agit sur le cadre actif ---
 
-const gesture = bindInput($('overlay'), {
-  panel: () => panel,
-  view,
-  changed: redraw,
-  zoomAt: (k, x, y) => { camera = zoomAt(clampCamera(camera, ...size()), ...size(), k, x, y); redraw(true) },
-  panBy: (dx, dy) => { camera = panBy(clampCamera(camera, ...size()), ...size(), dx, dy); redraw(true) },
-  overview: () => { camera = OVERVIEW; redraw(true) },
-  dropping: (shown) => { pendingShown = shown },
-  // Rangement rapide (a, z, e…) : il donne l'écriture de N d'un coup, donc seulement quand N est affiché
-  // (et toujours en développement).
-  quickKeys: () => import.meta.env.DEV || settings.showN,
+window.addEventListener('keydown', (e) => {
+  // La modale a ses propres touches ; un champ garde les siennes ; un bouton qui a le focus garde Entrée et Espace.
+  if (document.querySelector('dialog[open]')) return
+  const target = e.target instanceof Element ? e.target : null
+  if (target?.closest('input, select, textarea')) return
+  if ((e.key === 'Enter' || e.key === ' ') && target?.closest('button')) return
+  if (e.key === ' ') {
+    e.preventDefault()
+    if (!spaceHeld) { spaceHeld = true; for (const f of frames) f.input.refreshCursor() }
+    return
+  }
+  const f = active ?? frames[0]
+  if (f && f.input.handleKey(e)) e.preventDefault()
 })
+const releaseSpace = () => {
+  if (!spaceHeld) return
+  spaceHeld = false
+  for (const f of frames) f.input.refreshCursor()
+}
+window.addEventListener('keyup', (e) => { if (e.key === ' ') releaseSpace() })
+window.addEventListener('blur', releaseSpace)
 
 new ResizeObserver(() => {
-  renderer.resize()
-  redraw(true)
-}).observe(document.querySelector('.stage')!)
+  for (const f of frames) f.resize()
+}).observe(framesEl)
 
 newDraw(true)

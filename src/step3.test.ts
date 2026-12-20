@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { DURATION, poseAt, posesAt, transition } from './anim'
-import { clampCamera, OVERVIEW, panBy, toWorldPoint, viewOf, zoomAt } from './camera'
+import { clampPan, clampZoom, fitScale, NO_PAN, toWorldPoint, viewOf, zoomPan } from './camera'
 import { checkCollection, countByOrder, createCollection, isFinished } from './model'
 import { Panel } from './panel'
 import { findOverlap } from './place'
@@ -139,26 +139,25 @@ describe('ouvrir, annuler, rétablir', () => {
 
 describe('vue', () => {
   const world = { x0: 0, y0: 0, x1: 160, y1: 100 }
+  const s0 = fitScale(world, 1000, 700)
   it('vue d\'ensemble : le monde entier, centré', () => {
-    const v = viewOf(world, 1000, 700, OVERVIEW)
-    const tl = toWorldPoint(v, { x: 0, y: 0 })
-    expect(tl.x).toBeLessThanOrEqual(0)
+    const v = viewOf(world, 1000, 700, s0, NO_PAN)
+    expect(toWorldPoint(v, { x: 0, y: 0 }).x).toBeLessThanOrEqual(0)
     expect(160 * v.scale).toBeLessThanOrEqual(1000)
   })
 
-  it('zoomer garde le point visé sous le pointeur', () => {
-    const before = viewOf(world, 1000, 700, OVERVIEW)
-    const target = toWorldPoint(before, { x: 300, y: 200 })
-    const cam = zoomAt(OVERVIEW, world, 1000, 700, 3, 300, 200)
-    const after = toWorldPoint(viewOf(world, 1000, 700, cam), { x: 300, y: 200 })
+  it('zoomer garde le point visé sous le pointeur ; un autre cadre garde son centre', () => {
+    const target = toWorldPoint(viewOf(world, 1000, 700, s0, NO_PAN), { x: 300, y: 200 })
+    const pan = zoomPan(NO_PAN, 1000, 700, 3, 300, 200)
+    const after = toWorldPoint(viewOf(world, 1000, 700, 3 * s0, pan), { x: 300, y: 200 })
     expect(after.x).toBeCloseTo(target.x)
     expect(after.y).toBeCloseTo(target.y)
+    expect(zoomPan({ x: 10, y: -4 }, 1000, 700, 2)).toEqual({ x: 20, y: -8 })
   })
 
   it('ni en deçà de la vue d\'ensemble, ni au-delà d\'un objet de 90 px ; le monde ne s\'échappe pas', () => {
-    expect(zoomAt(OVERVIEW, world, 1000, 700, 0.5, 500, 350).zoom).toBe(1)
-    const big = clampCamera({ zoom: 1000, panX: 0, panY: 0 }, world, 1000, 700)
-    expect(viewOf(world, 1000, 700, big).scale).toBeCloseTo(90)
-    expect(panBy(OVERVIEW, world, 1000, 700, 500, 0).panX).toBe(0)
+    expect(clampZoom(0.5, s0)).toBe(1)
+    expect(clampZoom(1000, s0) * s0).toBeCloseTo(90)
+    expect(clampPan({ x: 500, y: 0 }, world, 1000, 700, s0)).toEqual({ x: 0, y: 0 })
   })
 })

@@ -50,13 +50,35 @@ button:disabled { opacity: 0.35; cursor: default; }
 .icon[aria-pressed='true'] .when-on { display: block; }
 .icon[aria-pressed='true'] { border-color: var(--accent); color: var(--accent); }
 
+/* Bouton du nombre de cadres : l'icône montre la disposition. */
+#frames-count svg { display: none; }
+#frames-count[data-count='1'] .n1, #frames-count[data-count='2'] .n2, #frames-count[data-count='3'] .n3, #frames-count[data-count='4'] .n4 { display: block; }
+
+/* Cadres : côte à côte en paysage (2 × 2 pour 4), empilés en portrait (2 × 2 pour 4). */
+.frames { flex: 1; min-height: 0; display: grid; gap: 8px; padding: 0 8px 4px; grid-template: 1fr / 1fr; }
+.frames.n-2 { grid-template: 1fr / 1fr 1fr; }
+.frames.n-3 { grid-template: 1fr / 1fr 1fr 1fr; }
+.frames.n-4 { grid-template: 1fr 1fr / 1fr 1fr; }
+@media (orientation: portrait) {
+  .frames.n-2 { grid-template: 1fr 1fr / 1fr; }
+  .frames.n-3 { grid-template: 1fr 1fr 1fr / 1fr; }
+}
+.frame { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; border: 1px solid transparent; border-radius: 10px; }
+/* Le cadre actif (plusieurs cadres) : c'est lui que le clavier et les boutons font agir. */
+.frame.active { border-color: rgb(138 180 255 / 0.7); box-shadow: 0 0 0 1px rgb(138 180 255 / 0.25); }
+.frame-base { position: absolute; top: 6px; left: 6px; z-index: 1; display: inline-flex; align-items: center; gap: 6px; padding: 2px 4px 2px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); font-weight: 600; }
+.frame-base[hidden] { display: none; }
+.frame-base select { min-height: 30px; padding: 0 6px; }
+
 /* Scène : les deux canevas se superposent exactement ; les gestes ne font pas défiler la page. */
 .stage { position: relative; flex: 1; min-height: 0; }
 .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
 
 /* Bas : compteur de sélection, puis tableau de comptage. */
 /* Hauteur fixe : la scène ne change pas de taille quand le tableau change. */
-.tally-bar { position: relative; display: flex; align-items: center; justify-content: center; height: 96px; padding: 8px 12px 12px; }
+.tally-bar { display: flex; align-items: center; justify-content: center; height: 92px; padding: 6px 8px 8px; }
+.frames.n-3 .tally-bar, .frames.n-4 .tally-bar { height: 76px; }
+.frames.n-3 .tally .value, .frames.n-4 .tally .value { font-size: 1.3rem; }
 .tally { display: flex; align-items: center; gap: 14px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); max-width: 100%; overflow-x: auto; transition: border-color 0.4s, background-color 0.4s; }
 .tally:empty, .tally[hidden] { display: none; }
 .tally .n { font-size: 1.3rem; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -73,7 +95,7 @@ button:disabled { opacity: 0.35; cursor: default; }
 @keyframes arrived { from { box-shadow: 0 0 0 0 rgb(98 217 143 / 0.55); } to { box-shadow: 0 0 0 12px rgb(98 217 143 / 0); } }
 
 /* Compteur de sélection : il flotte au bas de la scène, sans rien déplacer. */
-.selection { position: absolute; left: 12px; right: 12px; bottom: calc(100% + 4px); display: flex; flex-wrap: wrap; gap: 6px; pointer-events: none; }
+.selection { position: absolute; left: 10px; right: 10px; bottom: 8px; display: flex; flex-wrap: wrap; gap: 6px; pointer-events: none; }
 .selection[hidden] { display: none; }
 .chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid var(--accent); border-radius: 999px; background: #1e2738; box-shadow: 0 2px 10px rgb(0 0 0 / 0.4); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .badge { display: block; flex: none; }
@@ -139,7 +161,7 @@ input[aria-invalid='true'] { border-color: #ff9d9d; }
   .bar { gap: 3px; padding: 6px 8px; }
   .bar .icon { width: 36px; }
   .bar .sep { display: none; }
-  .tally-bar { height: 84px; padding: 6px 8px 8px; }
+  .tally-bar { height: 80px; padding: 4px; }
   .tally { gap: 8px; padding: 4px 8px; }
   .tally li { min-width: 26px; padding: 2px 1px; }
   .tally .badge { max-width: 22px; height: auto; }

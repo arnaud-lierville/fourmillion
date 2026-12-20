@@ -45,6 +45,18 @@ export interface InputHost {
   dropping: (shown: Map<number, Pose>) => void
   /** Raccourcis de rangement rapide (a, z, e, r, t…) actifs en ce moment ? */
   quickKeys: () => boolean
+  /** Espace est-elle enfoncée (glisser déplace alors la vue) ? */
+  spaceHeld: () => boolean
+  /** Le cadre vient d'être utilisé : il devient le cadre actif. */
+  activate: () => void
+}
+
+export interface Input {
+  readonly gesture: Gesture
+  /** Touche pour ce cadre (le cadre actif) ; vrai si elle a servi. */
+  handleKey: (e: KeyboardEvent) => boolean
+  /** Remet le curseur à jour (Espace enfoncée ou relâchée). */
+  refreshCursor: () => void
 }
 
 type Mode = 'pending' | 'lasso' | 'drag' | 'pan'
@@ -59,7 +71,7 @@ function isMouseWheel(e: WheelEvent): boolean {
   return Number.isInteger(e.deltaY) && Math.abs(e.deltaY) >= 50
 }
 
-export function bindInput(canvas: HTMLCanvasElement, host: InputHost): Gesture {
+export function bindInput(canvas: HTMLCanvasElement, host: InputHost): Input {
   const gesture: Gesture = { lasso: null, drag: null }
   let index: ItemIndex | null = null
   let indexVersion = -1
@@ -79,7 +91,6 @@ export function bindInput(canvas: HTMLCanvasElement, host: InputHost): Gesture {
   let ignoreUntilUp = false
   let down: { id: number; start: Point; last: Point; world: Point; grab: number | null; touch: boolean; mode: Mode } | null = null
   let lastClick: { time: number; at: Point; id: number | null } | null = null
-  let spaceHeld = false
 
   const local = (e: MouseEvent): Point => {
     const r = canvas.getBoundingClientRect()
@@ -106,10 +117,11 @@ export function bindInput(canvas: HTMLCanvasElement, host: InputHost): Gesture {
   }
 
   const cursor = () => {
-    canvas.style.cursor = spaceHeld ? 'grab' : 'crosshair'
+    canvas.style.cursor = host.spaceHeld() ? 'grab' : 'crosshair'
   }
 
   canvas.addEventListener('pointerdown', (e) => {
+    host.activate()
     const p = local(e)
     if (e.pointerType === 'touch') {
       touches.set(e.pointerId, p)
@@ -126,7 +138,7 @@ export function bindInput(canvas: HTMLCanvasElement, host: InputHost): Gesture {
     if (down) return
     let mode: Mode = 'pending'
     if (e.pointerType === 'mouse') {
-      if (e.button === 1 || (e.button === 0 && spaceHeld)) mode = 'pan'
+      if (e.button === 1 || (e.button === 0 && host.spaceHeld())) mode = 'pan'
       else if (e.button !== 0) return
     }
     const world = toWorldPoint(host.view(), p)
@@ -152,7 +164,7 @@ export function bindInput(canvas: HTMLCanvasElement, host: InputHost): Gesture {
     }
     if (!down) {
       // Survol : une main sur ce qui se déplace, une croix ailleurs.
-      if (e.pointerType === 'mouse' && !spaceHeld) {
+      if (e.pointerType === 'mouse' && !host.spaceHeld()) {
         canvas.style.cursor = !e.shiftKey && grabbable(toWorldPoint(host.view(), p), false) !== null ? 'grab' : 'crosshair'
       }
       return
@@ -256,30 +268,20 @@ export function bindInput(canvas: HTMLCanvasElement, host: InputHost): Gesture {
     else host.panBy(-e.deltaX, -e.deltaY)
   }, { passive: false })
 
-  window.addEventListener('keydown', (e) => {
-    // La modale a ses propres touches ; un bouton ou un champ qui a le focus garde Entrée et Espace.
-    if (document.querySelector('dialog[open]')) return
-    const target = e.target instanceof Element ? e.target : null
-    if (target?.closest('input, select, textarea') || ((e.key === 'Enter' || e.key === ' ') && target?.closest('button'))) return
+  /** Raccourcis : la modale et les champs gardent leurs touches ; un bouton qui a le focus garde Entrée et Espace. */
+  const handleKey = (e: KeyboardEvent): boolean => {
     const panel = host.panel()
     const mod = e.ctrlKey || e.metaKey
-    if (e.key === ' ') {
-      e.preventDefault()
-      if (!spaceHeld) { spaceHeld = true; if (!down) cursor() }
-      return
-    }
     if (mod && (e.key === 'z' || e.key === 'Z')) {
-      e.preventDefault()
       if (gesture.lasso || gesture.drag) abort()
       if (e.shiftKey ? panel.redo() : panel.undo()) host.changed(true)
-      return
+      return true
     }
     if (mod && (e.key === 'y' || e.key === 'Y')) {
-      e.preventDefault()
       if (panel.redo()) host.changed(true)
-      return
+      return true
     }
-    if (mod || e.altKey) return
+    if (mod || e.altKey) return false
     const quick = QUICK_KEYS.indexOf(e.key.toLowerCase())
     if (quick >= 0 && host.quickKeys() && !gesture.lasso && !gesture.drag) {
       if (panel.groupAll(quick + 1)) host.changed(true)
@@ -297,16 +299,10 @@ export function bindInput(canvas: HTMLCanvasElement, host: InputHost): Gesture {
       host.zoomAt(1.25, canvas.clientWidth / 2, canvas.clientHeight / 2)
     } else if (e.key === '-') {
       host.zoomAt(1 / 1.25, canvas.clientWidth / 2, canvas.clientHeight / 2)
-    }
-  })
-  window.addEventListener('keyup', (e) => {
-    if (e.key === ' ') {
-      spaceHeld = false
-      if (!down) cursor()
-    }
-  })
-  window.addEventListener('blur', () => { spaceHeld = false })
+    } else return false
+    return true
+  }
 
   cursor()
-  return gesture
+  return { gesture, handleKey, refreshCursor: () => { if (!down) cursor() } }
 }

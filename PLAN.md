@@ -3,7 +3,7 @@
 Le comportement attendu est dans `SPECS.md` (§ = section).
 Une étape à la fois. Une étape est finie quand ses critères sont remplis, que `npm test` et `npm run build` passent, que les cases sont cochées et qu'un commit est fait. Ensuite, s'arrêter et dire à Arnaud quoi essayer.
 
-**État : étape 4 faite, étape 5 à faire.**
+**État : étape 5 faite, étape 6 à faire.**
 
 ## À trancher
 
@@ -74,9 +74,9 @@ Critères : avec N masqué, rien à l'écran ni dans les textes accessibles ne l
 
 ## Étape 5 — Cadres
 
-- [ ] De 1 à 4 cadres, cadre actif, échelle et zoom communs (§8).
-- [ ] Tirages indépendants, proches, identiques.
-- [ ] Base propre à chaque cadre.
+- [x] De 1 à 4 cadres, cadre actif, échelle et zoom communs (§8).
+- [x] Tirages indépendants, proches (« identiques » retiré).
+- [x] Base propre à chaque cadre.
 
 Critères : un objet mesure le même nombre de pixels dans tous les cadres, à tout moment ; annuler dans un cadre ne touche pas les autres ; 4 × 2 500 objets restent fluides.
 
@@ -118,3 +118,7 @@ Décisions prises en cours de route : date, choix, raison.
 - 2026-12-20 — Rangement rapide (a, z, e…) : actif seulement quand N est affiché (toujours en développement).
 - 2026-12-20 — « Recommencer » revient au même départ et s'annule ; « Nouveau tirage » tire un autre N.
 - 2026-12-20 — Plein écran : icônes expand / shrink, pour ne pas confondre avec la vue d'ensemble (scan). L'adresse ?n=…&b=…&seed=… impose encore le premier tirage, sans être conservée.
+- 2026-12-20 — Cadres : les N sont toujours différents ; le tirage « identiques » est retiré (il s'agit de comparer des collections différentes).
+- 2026-12-20 — Base propre à chaque cadre : sélecteur « b = … » dans le cadre ; changer la base recommence ce cadre avec le même N.
+- 2026-12-20 — « Nouveau tirage » retire tous les cadres ; les autres boutons et le clavier agissent sur le cadre actif.
+- 2026-12-20 — Nombre de cadres : un bouton qui fait défiler 1 → 4 (icônes square, columns-2, columns-3, layout-grid).

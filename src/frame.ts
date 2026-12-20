@@ -204,6 +204,14 @@ export class Frame {
     return this.anim !== null
   }
 
+  /** Après un changement de mode : la scène, la phrase et l'œuf du sélecteur de base reprennent leurs couleurs. */
+  recolor() {
+    const label = this.baseEl.parentElement!
+    label.querySelector('.emblem')?.replaceWith(document.createRange().createContextualFragment(emblemIcon(MIN_BASE, 1, 18)))
+    if (this.phrase) this.renderPhrase()
+    this.redraw(true)
+  }
+
   /** Tableau, compteur, base, cadre actif ; signal de fin (jamais N). */
   update(d: Display) {
     const c = this.panel.collection

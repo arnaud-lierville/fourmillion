@@ -42,30 +42,56 @@ function oklch(L: number, C: number, hue: number): RGB {
   return c.map(gamma) as RGB
 }
 
-/** Objets : sable clair. Boîtes : une teinte par ordre, en cycle ; le bleu reste à la sélection. */
-const OBJECT_COLOR = oklch(0.9, 0.07, 85)
-const BOX_COLORS: RGB[] = [
-  oklch(0.8, 0.14, 155), // vert
-  oklch(0.74, 0.15, 310), // violet
-  oklch(0.78, 0.14, 55), // orange
-  oklch(0.72, 0.16, 15), // rouge rosé
-  oklch(0.82, 0.11, 200), // cyan
-  oklch(0.85, 0.15, 115), // anis
-]
-const ACCENT: RGB = [138, 180, 255]
+/**
+ * Couleurs de la scène, une palette par mode. Objets : œufs (sable clair en sombre, roux en clair).
+ * Boîtes : une teinte par ordre, en cycle, la même dans les deux modes ; le bleu reste à la sélection.
+ * `bg` est le fond de la scène (--bg) : les aplats des boîtes en sont un mélange opaque.
+ */
+interface Palette { object: RGB; boxes: RGB[]; accent: RGB; bg: RGB; edge: string }
+const DARK: Palette = {
+  object: oklch(0.9, 0.07, 85),
+  boxes: [
+    oklch(0.8, 0.14, 155), // vert
+    oklch(0.74, 0.15, 310), // violet
+    oklch(0.78, 0.14, 55), // orange
+    oklch(0.72, 0.16, 15), // rouge rosé
+    oklch(0.82, 0.11, 200), // cyan
+    oklch(0.85, 0.15, 115), // anis
+  ],
+  accent: [138, 180, 255],
+  bg: [18, 21, 28],
+  edge: 'rgba(56,65,84,0.9)',
+}
+const LIGHT: Palette = {
+  object: oklch(0.64, 0.11, 60),
+  boxes: [
+    oklch(0.56, 0.14, 155),
+    oklch(0.5, 0.17, 310),
+    oklch(0.6, 0.15, 55),
+    oklch(0.54, 0.18, 15),
+    oklch(0.56, 0.1, 200),
+    oklch(0.6, 0.14, 115),
+  ],
+  accent: [47, 107, 216],
+  bg: [243, 244, 247],
+  edge: 'rgba(150,160,180,0.9)',
+}
+let pal = DARK
+/** Change la palette de la scène ; aux cadres de se redessiner. */
+export function setLightPalette(light: boolean) {
+  pal = light ? LIGHT : DARK
+}
 
-export const colorOf = (order: number): RGB => (order === 0 ? OBJECT_COLOR : BOX_COLORS[(order - 1) % BOX_COLORS.length])
+export const colorOf = (order: number): RGB => (order === 0 ? pal.object : pal.boxes[(order - 1) % pal.boxes.length])
 const rgba = (c: RGB, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`
 
 /** Arrondi des coins, en part du plus petit côté : barquette très arrondie, conteneur à coins droits. */
 export const CORNER = [0, 0.42, 0.2, 0.07, 0]
-/** Fond de la scène (--bg) : les aplats des boîtes en sont un mélange opaque. */
-const BG: RGB = [18, 21, 28]
 const mixRGB = (a: RGB, b: RGB, f: number): RGB => [0, 1, 2].map((i) => Math.round(a[i] + (b[i] - a[i]) * f)) as RGB
 /** Couleurs d'un ordre, pour l'interface : aplat opaque et trait. */
 export function orderColors(order: number): { fill: string; stroke: string } {
   const c = colorOf(order)
-  return { fill: rgba(order === 0 ? c : mixRGB(BG, c, 0.3)), stroke: rgba(c) }
+  return { fill: rgba(order === 0 ? c : mixRGB(pal.bg, c, 0.3)), stroke: rgba(c) }
 }
 /** Emblème des boîtes fermées : icône Lucide « package » (ISC), recopiée de la source officielle, viewBox 24. */
 /** Tracés des emblèmes, un Path2D par élément (un « m » initial n'est absolu qu'en tête de tracé). */
@@ -133,7 +159,7 @@ export class Renderer {
     ctx.clearRect(0, 0, this.w, this.h)
     this.useView(ctx, view)
     // Bord du cadre : discret, il dit seulement jusqu'où l'on peut poser.
-    ctx.strokeStyle = 'rgba(56,65,84,0.9)'
+    ctx.strokeStyle = pal.edge
     ctx.lineWidth = 1 / view.scale
     ctx.strokeRect(world.x0, world.y0, world.x1 - world.x0, world.y1 - world.y0)
     const list: Drawn[] = []
@@ -156,9 +182,9 @@ export class Renderer {
       const pts = lasso.map((p) => toScreen(view, p))
       ctx.beginPath()
       pts.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)))
-      ctx.fillStyle = rgba(ACCENT, 0.08)
+      ctx.fillStyle = rgba(pal.accent, 0.08)
       ctx.fill()
-      ctx.strokeStyle = rgba(ACCENT, 0.95)
+      ctx.strokeStyle = rgba(pal.accent, 0.95)
       ctx.lineWidth = 2
       ctx.lineJoin = 'round'
       ctx.lineCap = 'round'
@@ -168,7 +194,7 @@ export class Renderer {
       ctx.beginPath()
       ctx.moveTo(pts[pts.length - 1].x, pts[pts.length - 1].y)
       ctx.lineTo(pts[0].x, pts[0].y)
-      ctx.strokeStyle = rgba(ACCENT, 0.6)
+      ctx.strokeStyle = rgba(pal.accent, 0.6)
       ctx.stroke()
       ctx.setLineDash([])
     }
@@ -204,10 +230,10 @@ export class Renderer {
     for (const b of dots.values()) {
       ctx.globalAlpha = b.alpha
       if (b.selected) {
-        drawDots(ctx, b.xy, b.r + 2.5 / scale, rgba(ACCENT, 0.35), eggs)
-        drawDots(ctx, b.xy, b.r, rgba(ACCENT), eggs)
+        drawDots(ctx, b.xy, b.r + 2.5 / scale, rgba(pal.accent, 0.35), eggs)
+        drawDots(ctx, b.xy, b.r, rgba(pal.accent), eggs)
       } else {
-        drawDots(ctx, b.xy, b.r, rgba(OBJECT_COLOR), eggs)
+        drawDots(ctx, b.xy, b.r, rgba(pal.object), eggs)
       }
     }
     ctx.globalAlpha = 1
@@ -261,7 +287,7 @@ function drawBox(ctx: CanvasRenderingContext2D, b: Drawn, base: number, scale: n
 
   ctx.beginPath()
   ctx.roundRect(-w / 2, -h / 2, w, h, radius(0))
-  ctx.fillStyle = rgba(mixRGB(BG, color, b.selected ? 0.42 : 0.3))
+  ctx.fillStyle = rgba(mixRGB(pal.bg, color, b.selected ? 0.42 : 0.3))
   ctx.fill()
 
   // Traits de contour, de l'extérieur vers l'intérieur : 1 trait pour b, 2 pour b², … 4 au plus.
@@ -300,7 +326,7 @@ function drawBox(ctx: CanvasRenderingContext2D, b: Drawn, base: number, scale: n
     ctx.beginPath()
     ctx.roundRect(-w / 2 - out, -h / 2 - out, w + 2 * out, h + 2 * out, radius(0) + out)
     ctx.lineWidth = 2.5 / scale
-    ctx.strokeStyle = rgba(ACCENT)
+    ctx.strokeStyle = rgba(pal.accent)
     ctx.stroke()
   }
   ctx.restore()

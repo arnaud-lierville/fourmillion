@@ -10,6 +10,8 @@ import { baseOf, bindSettingsDialog, REVEALS, type Reveal, drawAll, drawOther, l
 import { bindMenu } from './menu'
 import { emblemIcon } from './tally'
 import { shortName } from './text'
+import { setLightPalette } from './renderer'
+import { bindTheme } from './theme'
 import { setupTooltips } from './tooltip'
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
@@ -201,6 +203,7 @@ const buttons = {
   reveal: $<HTMLButtonElement>('reveal'),
   fullscreen: $<HTMLButtonElement>('fullscreen'),
   settings: $<HTMLButtonElement>('settings'),
+  theme: $<HTMLButtonElement>('theme'),
 }
 const tips = setupTooltips()
 const mac = /Mac|iPhone|iPad/.test(navigator.platform)
@@ -272,6 +275,14 @@ function applySettings(next: Settings) {
 }
 const dialog = bindSettingsDialog($<HTMLDialogElement>('settings-dialog'), () => settings, applySettings)
 buttons.settings.addEventListener('click', dialog.open)
+
+/** Mode clair ou sombre : la page par ses variables CSS, la scène par sa palette ; le bouton mène à l'autre mode. */
+const theme = bindTheme(storage, (t) => {
+  setLightPalette(t === 'light')
+  setLabel(buttons.theme, t === 'light' ? 'Mode sombre' : 'Mode clair')
+  for (const f of frames) f.recolor()
+})
+buttons.theme.addEventListener('click', () => theme.toggle())
 
 /** Aide : une modale fixe, sans N ni nombre ; elle se ferme par la croix, Échap ou un clic à côté. */
 const helpDialog = $<HTMLDialogElement>('help-dialog')

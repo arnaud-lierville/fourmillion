@@ -3,7 +3,7 @@
 Le comportement attendu est dans `SPECS.md` (§ = section).
 Une étape à la fois. Une étape est finie quand ses critères sont remplis, que `npm test` et `npm run build` passent, que les cases sont cochées et qu'un commit est fait. Ensuite, s'arrêter et dire à Arnaud quoi essayer.
 
-**État : étape 0 faite, étape 1 à faire.**
+**État : étape 1 faite, étape 2 à faire.**
 
 ## À trancher
 
@@ -18,10 +18,10 @@ Critère : `npm run dev` affiche une scène vide ; tests et build passent.
 
 ## Étape 1 — Logique, sans écran
 
-- [ ] `model.ts` : éléments, collection, tirage avec graine, vérification de l'invariant.
-- [ ] `group.ts` : ordre à traiter, regroupement des voisins, rangement, ouverture (§3).
-- [ ] `box.ts` : grilles et dimensions pour b de 2 à 12 (§6).
-- [ ] `history.ts` : annuler, rétablir.
+- [x] `model.ts` : éléments, collection, tirage avec graine, vérification de l'invariant.
+- [x] `group.ts` : ordre à traiter, regroupement des voisins, rangement, ouverture (§3).
+- [x] `box.ts` : grilles et dimensions pour b de 2 à 12 (§6).
+- [x] `history.ts` : annuler, rétablir.
 
 Critères :
 - les cinq exemples du §3 sont des tests ;
@@ -93,3 +93,7 @@ Décisions prises en cours de route : date, choix, raison.
 - 2026-12-20 — Un lasso forme toujours autant de boîtes complètes que possible.
 - 2026-12-20 — Objets et boîtes se déplacent à la main. Le point de départ du geste distingue lasso (vide) et déplacement (élément).
 - 2026-12-20 — Chaque ordre a un dessin distinct, de plus en plus grand, qui suggère l'ordre.
+- 2026-12-20 — Au rangement, les éléments en trop sont les plus éloignés du centre de la sélection ; chaque boîte part de l'élément le plus excentré et prend ses plus proches voisins. Raison : boîtes compactes, et le bord du lasso est souvent pris par mégarde.
+- 2026-12-20 — Une boîte ouverte libère ses éléments là où on les voyait. Raison : rien ne saute à l'écran.
+- 2026-12-20 — Annuler redonne la sélection d'avant l'action. Raison : corriger un lasso d'un clic.
+- 2026-12-20 — Proportions des boîtes en base 10 (rapport des côtés) : barquette 2,2, caisse 1,2, palette 2,0, conteneur 1,35. Écarts et marges à régler à l'étape 2, sur le dessin.

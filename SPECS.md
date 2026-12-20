@@ -26,6 +26,7 @@ Tout se juge **dans la sélection**, jamais sur le reste de la collection. Un or
 
 1. Prendre le plus petit ordre **non fini** de la sélection.
 2. Former **autant de boîtes complètes que possible** avec les éléments de cet ordre, en regroupant des voisins.
+   Les éléments en trop restent libres : ce sont les plus éloignés du centre de la sélection, souvent pris par mégarde au bord du lasso. Puis, tant qu'il en reste, l'élément le plus excentré forme une boîte avec ses b − 1 plus proches voisins.
 3. Vider la sélection.
 4. Un geste traite un seul ordre, sans cascade.
 
@@ -41,7 +42,7 @@ Exemples de référence (b = 10), à reprendre tels quels dans les tests :
 | 7 objets, 12 boîtes de 10 | 1 | 7 objets, 2 boîtes de 10, 1 boîte de 100 |
 | 7 objets, 4 boîtes de 10, 3 boîtes de 100 | aucun | inchangé |
 
-**Ouvrir une boîte** libère ses b éléments, de l'ordre juste en dessous. Une boîte de 100 redonne 10 boîtes de 10.
+**Ouvrir une boîte** libère ses b éléments, de l'ordre juste en dessous. Une boîte de 100 redonne 10 boîtes de 10. Ils restent là où on les voyait dans la boîte, avec son inclinaison.
 
 **Collection finie** : il reste moins de b éléments libres de chaque ordre.
 
@@ -73,6 +74,7 @@ Exemples de référence (b = 10), à reprendre tels quels dans les tests :
 - Déplacer ne range jamais. Poser un élément sur une boîte ne le met pas dedans. ◆
 - L'élément reste où on le pose, et ceux qui gênent sont poussés à côté. Il ne sort pas de son cadre.
 - Un déplacement s'annule comme un rangement.
+- Annuler redonne aussi la sélection d'avant l'action : après un lasso qui a trop pris, on retire les éléments en trop d'un clic, puis Entrée.
 - Pour déplacer, il faut partir exactement de l'élément, sans la tolérance du clic : le lasso reste ainsi facile à lancer dans une collection dense. ◆
 - Un élément qui mesure moins de 12 px à l'écran (24 px au doigt) ne se déplace pas : le geste trace un lasso. Il suffit de zoomer pour le déplacer. ◆
 

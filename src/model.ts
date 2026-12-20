@@ -67,15 +67,19 @@ export function randomInt(rng: Rng, min: number, max: number): number {
 }
 
 /** Plages de tirage : jusqu'à 100, 1 000 ou 10 000. */
-export type DrawRange = 100 | 1000 | 10000
+export type DrawRange = 100 | 1000 | 3000 | 10000
+export const DRAW_RANGES: readonly DrawRange[] = [100, 1000, 3000, 10000]
+/** Bas de la tranche de chaque plage : 20 à 100, 101 à 1 000, 1 001 à 3 000, 3 001 à 10 000. */
+const LOW: Record<DrawRange, number> = { 100: 20, 1000: 101, 3000: 1001, 10000: 3001 }
 
 /**
- * Tire N dans la tranche haute de la plage (20 à 100, 101 à 1 000, 1 001 à 10 000),
- * sans que le total des cadres dépasse MAX_TOTAL.
+ * Tire N dans la tranche de la plage, sans que le total des cadres dépasse MAX_TOTAL.
+ * Si la limite tombe sous la tranche (4 cadres jusqu'à 10 000), on reprend la tranche du dessous.
  */
 export function drawN(rng: Rng, range: DrawRange, panels = 1): number {
-  const low = range === 100 ? 20 : range / 10 + 1
   const high = Math.min(range, Math.floor(MAX_TOTAL / panels))
+  let low = LOW[range]
+  for (const r of [...DRAW_RANGES].reverse()) if (low > high && LOW[r] <= high) low = LOW[r]
   return randomInt(rng, Math.min(low, high), high)
 }
 

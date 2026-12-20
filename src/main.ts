@@ -104,6 +104,7 @@ const host: FrameHost = {
     host.activate(f)
   },
   announce: (text) => { announceEl.textContent = text },
+  hasFooter: () => settings.reveal !== 'off',
 }
 
 // --- Cadres ---

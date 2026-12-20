@@ -1,7 +1,7 @@
 /** Réglages : valeurs, conservation dans le navigateur, modale (SPECS §7). */
 
 import type { OpenLayout } from './group'
-import { drawN, MAX_BASE, MAX_TOTAL, MIN_BASE, randomInt, type DrawRange, type Rng } from './model'
+import { DRAW_RANGES, drawN, MAX_BASE, MAX_TOTAL, MIN_BASE, randomInt, type DrawRange, type Rng } from './model'
 
 export type RangeChoice = DrawRange | 'exact'
 /** Ce qu'on voit en bas des cadres : rien, le tableau à « ? », une phrase, ou le tableau avec tous ses nombres. */
@@ -28,16 +28,16 @@ export interface Settings {
 }
 
 export const DEFAULTS: Settings = {
-  range: 1000,
+  range: 3000,
   exactN: 347,
-  reveal: 'hidden',
+  reveal: 'off',
   selectionCounter: true,
   base: 10,
   openLayout: 'scatter',
-  panels: 1,
+  panels: 2,
   sameBase: true,
   bases: [10, 10, 10, 10],
-  drawMode: 'independent',
+  drawMode: 'near',
 }
 
 const KEY = 'fourmillion.settings'
@@ -50,14 +50,15 @@ const clampInt = (v: unknown, min: number, max: number, fallback: number) =>
 function parseReveal(o: Record<string, unknown>): Reveal {
   if (REVEALS.includes(o.reveal as Reveal)) return o.reveal as Reveal
   if (o.showN === true) return 'table'
-  return o.tally === false ? 'off' : DEFAULTS.reveal
+  if (o.reveal === 'none') return o.tally === false ? 'off' : 'hidden'
+  return DEFAULTS.reveal
 }
 
 export function parseSettings(raw: unknown): Settings {
   const o = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>
   const bool = (k: keyof Settings) => (typeof o[k] === 'boolean' ? (o[k] as boolean) : (DEFAULTS[k] as boolean))
   return {
-    range: o.range === 100 || o.range === 1000 || o.range === 10000 || o.range === 'exact' ? o.range : DEFAULTS.range,
+    range: DRAW_RANGES.includes(o.range as DrawRange) || o.range === 'exact' ? (o.range as RangeChoice) : DEFAULTS.range,
     exactN: clampInt(o.exactN, 1, MAX_TOTAL, DEFAULTS.exactN),
     reveal: parseReveal(o),
     selectionCounter: bool('selectionCounter'),

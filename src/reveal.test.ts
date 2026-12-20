@@ -5,11 +5,11 @@ import { DEFAULTS, parseSettings } from './settings'
 import { phrase, shortName } from './text'
 
 describe('voir : quatre niveaux', () => {
-  it('tableau à « ? » par défaut ; les anciens réglages sont repris', () => {
-    expect(DEFAULTS.reveal).toBe('hidden')
+  it('rien par défaut ; les anciens réglages sont repris', () => {
+    expect(DEFAULTS.reveal).toBe('off')
     expect(parseSettings({ reveal: 'phrase' }).reveal).toBe('phrase')
     expect(parseSettings({ reveal: 'off' }).reveal).toBe('off')
-    expect(parseSettings({ reveal: 'tout' }).reveal).toBe('hidden')
+    expect(parseSettings({ reveal: 'tout' }).reveal).toBe('off')
     // « Afficher N » coché : le tableau ; case « Tableau de comptage » décochée : rien.
     expect(parseSettings({ showN: true }).reveal).toBe('table')
     expect(parseSettings({ reveal: 'none', tally: false }).reveal).toBe('off')

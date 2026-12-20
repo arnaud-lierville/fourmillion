@@ -26,6 +26,8 @@ export interface FrameHost {
   /** Base choisie dans le sélecteur du cadre. */
   setBase: (frame: Frame, base: number) => void
   announce: (text: string) => void
+  /** Le bas du cadre est-il visible (tout niveau « Voir » sauf « rien ») ? Pour mesurer le cadre dès sa création. */
+  hasFooter: () => boolean
 }
 
 export interface Display {
@@ -103,6 +105,7 @@ export class Frame {
       spaceHeld: host.spaceHeld,
       activate: () => host.activate(this),
     })
+    this.footerEl.hidden = !host.hasFooter()
     parent.append(this.el)
     this.renderer.resize()
     this._panel = makePanel(this.aspect)

@@ -64,7 +64,7 @@ describe('textes', () => {
 
 describe('réglages', () => {
   it('valeurs par défaut de la spécification', () => {
-    expect(DEFAULTS).toMatchObject({ range: 1000, reveal: 'hidden', selectionCounter: true, base: 10, openLayout: 'scatter' })
+    expect(DEFAULTS).toMatchObject({ range: 3000, reveal: 'off', selectionCounter: true, base: 10, openLayout: 'scatter', panels: 2, sameBase: true, drawMode: 'near' })
   })
 
   it('un réglage invalide reprend sa valeur par défaut', () => {

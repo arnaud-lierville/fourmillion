@@ -95,8 +95,8 @@ N est masqué par défaut. Or un compteur exact le trahirait : au départ, « 34
 
 | Niveau | Bas de chaque cadre | Icône |
 |---|---|---|
-| rien | aucun repère : le bas du cadre disparaît, la scène prend la place | `eye-off` |
-| tableau à « ? » (par défaut) | le tableau ci-dessus | `circle-question-mark` |
+| rien (par défaut) | aucun repère : le bas du cadre disparaît, la scène prend la place | `eye-off` |
+| tableau à « ? » | le tableau ci-dessus | `circle-question-mark` |
 | phrase | une phrase à la place du tableau : « 2 cartons [icône] et 3 œufs [icône] et 1 camion [icône] » | `message-square-text` |
 | tableau | le tableau avec tous ses nombres, même 370 lots non rangés | `table` |
 
@@ -157,17 +157,18 @@ N est masqué par défaut. Or un compteur exact le trahirait : au départ, « 34
 
 | Réglage | Choix | Par défaut |
 |---|---|---|
-| Plage de tirage | jusqu'à 100, 1 000 ou 10 000 ; ou choisir N (écrit en base dix) | jusqu'à 1 000 ◆ |
+| Plage de tirage | jusqu'à 100, 1 000, 3 000 ou 10 000 ; ou choisir N (écrit en base dix) | jusqu'à 3 000 |
 | Base b | de 2 à 12 | 10 |
 | Même base dans tous les cadres | oui, non | oui |
-| Tirage des cadres | indépendants, proches | indépendants ◆ |
+| Tirage des cadres | indépendants, proches | proches |
 | Ouverture d'une boîte | en désordre, en grille | en désordre |
 
+- Nombre de cadres (bouton de la barre) : 2 par défaut. Compteur de sélection (menu « Voir ») : affiché par défaut.
 - Les réglages, et les choix du menu « Voir », sont conservés dans le navigateur.
 - Changer N, la base commune ou le tirage des cadres recommence tous les cadres ; la modale le dit avant de valider.
 
 **Tirage.**
-- Au hasard dans la tranche haute de la plage : 20 à 100, 101 à 1 000, 1 001 à 10 000. ◆
+- Au hasard dans la tranche de la plage : 20 à 100, 101 à 1 000, 1 001 à 3 000, 3 001 à 10 000. Si la limite des cadres tombe sous la tranche (4 cadres jusqu'à 10 000), on prend la tranche du dessous : 1 001 à 2 500.
 - Le total des cadres ne dépasse pas 10 000 objets : avec 2 cadres, N va jusqu'à 5 000, avec 4 jusqu'à 2 500. ◆
 - Les N des cadres sont toujours différents : il s'agit de comparer des collections différentes, rangées par regroupements successifs.
 - « Proches » : même nombre de chiffres, et deux chiffres échangés (1 304 et 1 340) ou un écart d'au plus 5 %. Avec un N choisi, il va au premier cadre et les autres en sont proches.

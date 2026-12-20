@@ -46,7 +46,9 @@ describe('modèle', () => {
       const a = drawN(rng, 100); expect(a).toBeGreaterThanOrEqual(20); expect(a).toBeLessThanOrEqual(100)
       const b = drawN(rng, 1000); expect(b).toBeGreaterThanOrEqual(101); expect(b).toBeLessThanOrEqual(1000)
       const c = drawN(rng, 10000, 4); expect(c).toBeGreaterThanOrEqual(1001); expect(c).toBeLessThanOrEqual(2500)
-      const d = drawN(rng, 10000, 2); expect(d).toBeLessThanOrEqual(5000)
+      const d = drawN(rng, 10000, 2); expect(d).toBeGreaterThanOrEqual(3001); expect(d).toBeLessThanOrEqual(5000)
+      const e = drawN(rng, 3000); expect(e).toBeGreaterThanOrEqual(1001); expect(e).toBeLessThanOrEqual(3000)
+      const f = drawN(rng, 10000); expect(f).toBeGreaterThanOrEqual(3001)
     }
   })
 

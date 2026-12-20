@@ -7,7 +7,7 @@ import { baseOf, DEFAULTS, drawAll, near, needsRestart, parseSettings } from './
 describe('tirage des cadres', () => {
   it('indépendants : N tous différents, total au plus 10 000', () => {
     for (let seed = 1; seed < 200; seed++) {
-      const ns = drawAll({ ...DEFAULTS, range: 10000 }, createRng(seed), 4)
+      const ns = drawAll({ ...DEFAULTS, range: 10000, drawMode: 'independent' }, createRng(seed), 4)
       expect(new Set(ns).size).toBe(4)
       expect(ns.every((n) => n >= 1001 && n <= 2500)).toBe(true)
     }
@@ -48,12 +48,12 @@ describe('bases et réglages des cadres', () => {
     const own = { ...DEFAULTS, sameBase: false, bases: [10, 10, 10, 10] }
     expect(needsRestart(DEFAULTS, own)).toBe(false)
     expect(needsRestart(own, { ...own, sameBase: true, base: 2 })).toBe(true)
-    expect(needsRestart(DEFAULTS, { ...DEFAULTS, drawMode: 'near' })).toBe(true)
+    expect(needsRestart(DEFAULTS, { ...DEFAULTS, drawMode: 'independent' })).toBe(true)
     expect(needsRestart(DEFAULTS, { ...DEFAULTS, panels: 3 })).toBe(false)
   })
 
   it('réglages lus : nombre de cadres et bases bornés', () => {
-    expect(parseSettings({ panels: 7, bases: [2, 99, 'x'] })).toMatchObject({ panels: 1, bases: [2, 10, 10, 10] })
+    expect(parseSettings({ panels: 7, bases: [2, 99, 'x'] })).toMatchObject({ panels: 2, bases: [2, 10, 10, 10] })
   })
 })
 

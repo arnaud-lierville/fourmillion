@@ -59,7 +59,8 @@ Exemples de référence (b = 10), à reprendre tels quels dans les tests :
 | Ranger | fin du lasso, ou Entrée | fin du lasso, ou bouton |
 | Ouvrir une boîte | double-clic | double toucher |
 | Vider la sélection | Échap, ou clic dans le vide | toucher dans le vide |
-| Zoomer, se déplacer | molette ; Espace + glisser | deux doigts |
+| Zoomer, se déplacer | molette ; pavé tactile : pincer, glisser à deux doigts ; Espace + glisser, ou bouton du milieu | deux doigts |
+| Vue d'ensemble, zoomer, dézoomer | 0 ; + ; − | — |
 | Annuler, rétablir | Ctrl/Cmd + Z ; Ctrl/Cmd + Maj + Z | boutons |
 
 - Le lasso est à main levée et se ferme tout seul. Un élément est pris si son centre est dedans.
@@ -67,6 +68,9 @@ Exemples de référence (b = 10), à reprendre tels quels dans les tests :
 - Le clic vise l'élément le plus proche, dans une tolérance de 12 px (22 px au doigt). ◆ Au-delà, c'est le vide.
 - Un glissement de moins de 6 px compte comme un clic. ◆
 - Le double-clic ne change pas la sélection : ses deux clics s'annulent.
+- La molette de souris à crans zoome autour du pointeur. Sur un pavé tactile, pincer zoome et glisser à deux doigts déplace la vue. Le navigateur ne distingue pas toujours les deux : la détection est approchée.
+- Le zoom va de la vue d'ensemble à un objet de 90 px ; le monde ne sort pas du cadre plus que nécessaire.
+- Poser un second doigt pendant un lasso ou un déplacement l'abandonne, et on zoome.
 - Une boîte se sélectionne en bloc, jamais son contenu.
 
 **Déplacer.**
@@ -178,7 +182,9 @@ Quand N est affiché, les nombres exacts sont donnés partout.
 | `shape.ts` | emprise d'un élément, recouvrements |
 | `grid.ts` | recherche rapide des éléments (clic, lasso, collisions) |
 | `lasso.ts` | tracé et appartenance |
-| `renderer.ts` | dessin et animations |
+| `anim.ts` | animation d'un état au suivant (rangement, ouverture, annuler…) |
+| `camera.ts` | vue d'ensemble, zoom, déplacement de la vue |
+| `renderer.ts` | dessin |
 | `input.ts` | souris, doigt, clavier |
 | `panel.ts` | un cadre : collection, sélection, historique, vue |
 | `settings.ts` | réglages et modale |

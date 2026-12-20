@@ -1,8 +1,8 @@
 /** Un cadre : collection, sélection, historique, monde. Aucun accès au DOM. */
 
 import { drop } from './drag'
-import { group } from './group'
-import { createHistory, record, type History } from './history'
+import { group, openBox } from './group'
+import { canRedo, canUndo, createHistory, record, redo, undo, type History } from './history'
 import { createCollection, createRng, type Collection, type Rng, type Selection } from './model'
 import { createWorld, placeBoxes, scatter, type World } from './place'
 
@@ -17,6 +17,8 @@ export class Panel {
   private rng: Rng
   /** Augmente à chaque changement : le dessin sait quand se refaire. */
   version = 0
+  /** Appelé quand la collection change (action, annuler, rétablir) : l'écran l'anime. */
+  onChange: ((before: Collection, after: Collection) => void) | null = null
 
   constructor(n: number, base: number, aspect: number, seed: number) {
     this.rng = createRng(seed)
@@ -37,8 +39,46 @@ export class Panel {
   }
 
   private commit(after: PanelState) {
+    const before = this.collection
     this.history = record(this.history, this.state, after)
+    this.changed(before)
+  }
+
+  private changed(before: Collection) {
     this.version++
+    this.onChange?.(before, this.collection)
+  }
+
+  get canUndo() { return canUndo(this.history) }
+  get canRedo() { return canRedo(this.history) }
+
+  /** Annuler redonne aussi la sélection d'avant l'action. */
+  undo(): boolean {
+    if (!this.canUndo) return false
+    const before = this.collection
+    this.history = undo(this.history, this.state)
+    this.changed(before)
+    return true
+  }
+
+  redo(): boolean {
+    if (!this.canRedo) return false
+    const before = this.collection
+    this.history = redo(this.history, this.state)
+    this.changed(before)
+    return true
+  }
+
+  /** Ouvre une boîte libre : ses éléments sortent autour de son centre, les voisins s'écartent. */
+  open(id: number): boolean {
+    const box = this.collection.items.find((it) => it.id === id)
+    if (!box || box.order === 0) return false
+    // Ramenés dans le cadre si besoin, puis les voisins qui gênent s'écartent.
+    const placed = drop(openBox(this.collection, id), box.children.map((ch) => ch.id), this.world, 0, 0)
+    const selection = new Set(this.selection)
+    selection.delete(id)
+    this.commit({ collection: placed.collection, selection, world: placed.world })
+    return true
   }
 
   toggle(id: number) {

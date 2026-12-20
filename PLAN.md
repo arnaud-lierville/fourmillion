@@ -3,7 +3,7 @@
 Le comportement attendu est dans `SPECS.md` (§ = section).
 Une étape à la fois. Une étape est finie quand ses critères sont remplis, que `npm test` et `npm run build` passent, que les cases sont cochées et qu'un commit est fait. Ensuite, s'arrêter et dire à Arnaud quoi essayer.
 
-**État : étape 2 faite, en attente du jugement d'Arnaud (dessin, lasso, déplacement).**
+**État : étape 3 faite, étape 4 à faire.**
 
 ## À trancher
 
@@ -47,13 +47,20 @@ Critères :
 
 ## Étape 3 — Confort et performance
 
-- [ ] Animation du rangement et de l'ouverture.
-- [ ] Double-clic pour ouvrir, annuler et rétablir.
-- [ ] Zoom, déplacement, vue d'ensemble.
-- [ ] Tactile : lasso et déplacement à un doigt, zoom à deux, double toucher.
-- [ ] Mesures avec 10 000 objets.
+- [x] Animation du rangement et de l'ouverture.
+- [x] Double-clic pour ouvrir, annuler et rétablir.
+- [x] Zoom, déplacement, vue d'ensemble.
+- [x] Tactile : lasso et déplacement à un doigt, zoom à deux, double toucher.
+- [x] Mesures avec 10 000 objets.
 
 Critères : objectifs de performance du §9 mesurés et notés ici ; on peut lancer un lasso pendant une animation ; poser un second doigt pendant un lasso annule le lasso et zoome.
+
+Mesures du 2026-12-20, 10 000 objets en base 10, Chrome sans fenêtre sur le Mac d'Arnaud, fenêtre 1400 × 850 (temps de calcul et d'envoi du dessin) :
+- canevas fixe : 10 000 objets 2 à 2,5 ms (vue d'ensemble ou zoom × 4), 10 000 sélectionnés 5,5 ms, 1 000 boîtes 1,2 ms ;
+- lasso : image du tracé (600 points) moins de 0,1 ms ; fin du lasso, qui est dedans : 4,8 ms ; index des éléments : 2,3 ms ;
+- ranger 10 000 objets d'un coup (calcul et pose) : 15 ms, objectif 100 ms ;
+- animation : préparation 3 ms, image 2,4 ms ; déplacement de 1 000 boîtes : 1,3 ms l'image.
+Tout tient largement dans les 16 ms d'une image à 60 par seconde : Canvas 2D suffit.
 
 ## Étape 4 — Interface
 
@@ -103,3 +110,5 @@ Décisions prises en cours de route : date, choix, raison.
 - 2026-12-20 — Provisoire jusqu'à l'étape 4 : `?n=347&b=10&seed=1` dans l'adresse fixe N, la base et la graine.
 - 2026-12-20 — Boîtes fermées : opaques, rien du contenu ne se voit ni ne se compte. Ordre lu à la silhouette, aux traits, à la couleur et à la taille ; emblème Lucide `package` commun à toutes. Surface ×√b par ordre (au moins ×1,6), indépendante du contenu. Raison : l'élève ne doit pas pouvoir recompter l'intérieur d'une boîte. L'animation de l'étape 3 montrera le remplissage et l'ouverture.
 - 2026-12-20 — Rangement rapide au clavier : a range jusqu'au rang 1, z jusqu'au rang 2, e jusqu'au rang 3… (azertyuiop), sur toute la collection, en une seule action à annuler. Actif en développement seulement ; à décider pour la production, car il donne l'écriture de N d'un coup (§5).
+- 2026-12-20 — Pavé tactile : pincer zoome, glisser à deux doigts déplace la vue ; la molette à crans zoome (détection approchée). Aussi : 0 pour la vue d'ensemble, + et −, bouton du milieu pour déplacer la vue.
+- 2026-12-20 — Une même animation sert à tout changement de collection (rangement, ouverture, déplacement, annuler, rétablir) : les éléments rangés glissent à leur place dans la boîte puis s'effacent pendant qu'elle se ferme ; à l'ouverture, ils partent de son centre. Une animation interrompue repart de ce qu'on voit.

@@ -3,6 +3,7 @@
 import { boxLayout } from './box'
 import type { Collection, Item, Point, Selection } from './model'
 import type { World } from './place'
+import { toScreen, type View } from './camera'
 
 export type RGB = [number, number, number]
 
@@ -73,28 +74,25 @@ const MIN_EMBLEM_PX = 9
 /** Rayon minimal d'un objet à l'écran (px) : en dessous, il disparaîtrait sur le fond sombre. */
 const MIN_DOT_PX = 0.8
 
-/** Du monde à l'écran : x écran = ox + x × scale. */
-export interface View {
+/** Un élément à dessiner, à une pose donnée (position, inclinaison, agrandissement, opacité). */
+export interface Drawn {
+  readonly it: Item
+  readonly x: number
+  readonly y: number
+  readonly angle: number
   readonly scale: number
-  readonly ox: number
-  readonly oy: number
+  readonly alpha: number
+  readonly selected: boolean
 }
 
-/** Vue d'ensemble : le monde entier dans le cadre, centré. */
-export function fitView(world: World, w: number, h: number, pad = 12): View {
-  const ww = world.x1 - world.x0, wh = world.y1 - world.y0
-  const scale = Math.max(1e-6, Math.min((w - 2 * pad) / ww, (h - 2 * pad) / wh))
-  return { scale, ox: (w - ww * scale) / 2 - world.x0 * scale, oy: (h - wh * scale) / 2 - world.y0 * scale }
-}
+export const drawnOf = (it: Item, selected: boolean, dx = 0, dy = 0): Drawn =>
+  ({ it, x: it.x + dx, y: it.y + dy, angle: it.angle, scale: 1, alpha: 1, selected })
 
-export const toScreen = (v: View, p: Point): Point => ({ x: v.ox + p.x * v.scale, y: v.oy + p.y * v.scale })
-export const toWorldPoint = (v: View, p: Point): Point => ({ x: (p.x - v.ox) / v.scale, y: (p.y - v.oy) / v.scale })
-
-/** Ce qu'il faut dessiner : les boîtes, puis les objets en un seul tracé. */
-interface Batch {
-  boxes: { it: Item; selected: boolean }[]
-  objects: number[]
-  selectedObjects: number[]
+export interface OverlayContent {
+  /** Lasso en cours, en coordonnées du monde. */
+  readonly lasso: readonly Point[] | null
+  /** Éléments déplacés à la main, puis éléments animés. */
+  readonly drawn: readonly Drawn[]
 }
 
 export class Renderer {
@@ -122,7 +120,7 @@ export class Renderer {
     }
   }
 
-  /** Canevas fixe : bord du monde, éléments libres, sélection. Les éléments `hidden` sont en cours de déplacement. */
+  /** Canevas fixe : bord du monde, éléments libres, sélection. Les éléments `hidden` sont déplacés ou animés. */
   drawScene(c: Collection, selection: Selection, world: World, view: View, hidden: ReadonlySet<number>) {
     const ctx = this.scene
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0)
@@ -132,21 +130,21 @@ export class Renderer {
     ctx.strokeStyle = 'rgba(56,65,84,0.9)'
     ctx.lineWidth = 1 / view.scale
     ctx.strokeRect(world.x0, world.y0, world.x1 - world.x0, world.y1 - world.y0)
-    this.drawItems(ctx, c.items.filter((it) => !hidden.has(it.id)), c.base, view.scale, selection)
+    const list: Drawn[] = []
+    for (const it of c.items) if (!hidden.has(it.id)) list.push(drawnOf(it, selection.has(it.id)))
+    this.drawAll(ctx, list, c.base, view)
   }
 
-  /** Canevas superposé : éléments déplacés (décalés de dx, dy), puis le lasso. */
-  drawOverlay(view: View, lasso: readonly Point[] | null, dragged: { items: Item[]; base: number; dx: number; dy: number; selection: Selection } | null) {
+  /** Canevas superposé : éléments déplacés ou animés, puis le lasso. */
+  drawOverlay(view: View, base: number, content: OverlayContent) {
     const ctx = this.overlay
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0)
     ctx.clearRect(0, 0, this.w, this.h)
-    if (dragged) {
+    if (content.drawn.length) {
       this.useView(ctx, view)
-      ctx.translate(dragged.dx, dragged.dy)
-      ctx.globalAlpha = 0.9
-      this.drawItems(ctx, dragged.items, dragged.base, view.scale, dragged.selection)
-      ctx.globalAlpha = 1
+      this.drawAll(ctx, content.drawn, base, view)
     }
+    const lasso = content.lasso
     if (lasso && lasso.length > 1) {
       ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0)
       const pts = lasso.map((p) => toScreen(view, p))
@@ -174,20 +172,38 @@ export class Renderer {
     ctx.setTransform(this.dpr * v.scale, 0, 0, this.dpr * v.scale, this.dpr * v.ox, this.dpr * v.oy)
   }
 
-  private drawItems(ctx: CanvasRenderingContext2D, items: readonly Item[], base: number, scale: number, selection: Selection) {
-    const batch: Batch = { boxes: [], objects: [], selectedObjects: [] }
-    for (const it of items) {
-      const selected = selection.has(it.id)
-      if (it.order > 0) batch.boxes.push({ it, selected })
-      else (selected ? batch.selectedObjects : batch.objects).push(it.x, it.y)
+  /** Boîtes d'abord, puis objets regroupés en quelques tracés ; ce qui est hors du cadre est sauté. */
+  private drawAll(ctx: CanvasRenderingContext2D, list: readonly Drawn[], base: number, view: View) {
+    const { scale } = view
+    const x0 = -view.ox / scale, y0 = -view.oy / scale
+    const x1 = (this.w - view.ox) / scale, y1 = (this.h - view.oy) / scale
+    const dots = new Map<string, { xy: number[]; r: number; alpha: number; selected: boolean }>()
+    const r0 = Math.max(0.5, MIN_DOT_PX / scale)
+    for (const d of list) {
+      const { w, h } = boxLayout(base, d.it.order)
+      const reach = (Math.max(w, h) * d.scale) / 2 + 4 / scale
+      if (d.x + reach < x0 || d.x - reach > x1 || d.y + reach < y0 || d.y - reach > y1) continue
+      if (d.it.order > 0) {
+        drawBox(ctx, d, base, scale)
+        continue
+      }
+      const alpha = Math.round(d.alpha * 10) / 10
+      const r = Math.max(r0 * d.scale, 0.3 / scale)
+      const key = `${d.selected}|${alpha}|${Math.round(r * scale * 4)}`
+      let batch = dots.get(key)
+      if (!batch) dots.set(key, (batch = { xy: [], r, alpha, selected: d.selected }))
+      batch.xy.push(d.x, d.y)
     }
-    for (const b of batch.boxes) drawBox(ctx, b, base, scale)
-    const r = Math.max(0.5, MIN_DOT_PX / scale)
-    drawDots(ctx, batch.objects, r, rgba(OBJECT_COLOR))
-    if (batch.selectedObjects.length) {
-      drawDots(ctx, batch.selectedObjects, r + 2.5 / scale, rgba(ACCENT, 0.35))
-      drawDots(ctx, batch.selectedObjects, r, rgba(ACCENT))
+    for (const b of dots.values()) {
+      ctx.globalAlpha = b.alpha
+      if (b.selected) {
+        drawDots(ctx, b.xy, b.r + 2.5 / scale, rgba(ACCENT, 0.35))
+        drawDots(ctx, b.xy, b.r, rgba(ACCENT))
+      } else {
+        drawDots(ctx, b.xy, b.r, rgba(OBJECT_COLOR))
+      }
     }
+    ctx.globalAlpha = 1
   }
 }
 
@@ -207,14 +223,16 @@ function drawDots(ctx: CanvasRenderingContext2D, xy: number[], r: number, color:
  * autant de traits de contour que l'ordre (4 au plus), et l'emblème « package » au centre.
  * Rien de son contenu ne se voit.
  */
-function drawBox(ctx: CanvasRenderingContext2D, b: Batch['boxes'][number], base: number, scale: number) {
+function drawBox(ctx: CanvasRenderingContext2D, b: Drawn, base: number, scale: number) {
   const { order } = b.it
   const { w, h } = boxLayout(base, order)
   const color = colorOf(order)
   const radius = (inset: number) => Math.max(0, CORNER[Math.min(order, 4)] * Math.min(w, h) - inset)
   ctx.save()
-  ctx.translate(b.it.x, b.it.y)
-  ctx.rotate(b.it.angle)
+  ctx.translate(b.x, b.y)
+  ctx.rotate(b.angle)
+  if (b.scale !== 1) ctx.scale(b.scale, b.scale)
+  ctx.globalAlpha = b.alpha
 
   ctx.beginPath()
   ctx.roundRect(-w / 2, -h / 2, w, h, radius(0))

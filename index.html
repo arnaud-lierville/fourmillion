@@ -35,19 +35,25 @@
         </header>
         <fieldset>
           <legend>Tirage de N</legend>
-          <div class="segmented">
-            <label><input type="radio" name="range" value="100" />jusqu’à 100</label>
-            <label><input type="radio" name="range" value="1000" />jusqu’à 1&#8239;000</label>
-            <label><input type="radio" name="range" value="3000" />jusqu’à 3&#8239;000</label>
-            <label><input type="radio" name="range" value="10000" />jusqu’à 10&#8239;000</label>
-            <label><input type="radio" name="range" value="exact" />choisir N</label>
+          <div class="range-row">
+            <span aria-hidden="true">jusqu’à</span>
+            <div class="segmented">
+              <label><input type="radio" name="range" value="100" /><span class="sr-only">jusqu’à </span>100</label>
+              <label><input type="radio" name="range" value="1000" /><span class="sr-only">jusqu’à </span>1&#8239;000</label>
+              <label><input type="radio" name="range" value="3000" /><span class="sr-only">jusqu’à </span>3&#8239;000</label>
+              <label><input type="radio" name="range" value="10000" /><span class="sr-only">jusqu’à </span>10&#8239;000</label>
+            </div>
+            <span aria-hidden="true">ou</span>
+            <div class="segmented">
+              <label><input type="radio" name="range" value="exact" />choisir N</label>
+            </div>
           </div>
           <label class="inline">N (écrit en base dix) <input name="exactN" type="number" min="1" max="10000" step="1" inputmode="numeric" /></label>
         </fieldset>
         <fieldset>
           <legend>Base</legend>
           <label class="check"><input type="checkbox" name="sameBase" />Même base dans tous les cadres</label>
-          <label class="inline">b = <select name="base"><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option></select></label>
+          <label class="inline"><span class="sr-only">Base commune</span><select name="base"><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option></select></label>
         </fieldset>
         <fieldset>
           <legend>Tirage des cadres</legend>

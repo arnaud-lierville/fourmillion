@@ -164,6 +164,9 @@ input[aria-invalid='true'] { border-color: #ff9d9d; }
 .warning[hidden] { display: none; }
 
 /* Choix côte à côte plutôt qu'un menu déroulant natif (repris du dépôt de référence). */
+/* Tirage de N : « jusqu'à [100|1 000|3 000|10 000] ou [choisir N] », qui passe à la ligne d'un bloc. */
+.range-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.range-row > span { color: var(--muted); }
 .segmented { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 .segmented label { display: inline-grid; place-items: center; min-height: 38px; padding: 0 11px; cursor: pointer; }
 .segmented label + label { border-left: 1px solid var(--line); }

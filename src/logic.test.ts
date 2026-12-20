@@ -187,21 +187,21 @@ describe('boîtes', () => {
   })
 
   for (let base = 2; base <= 12; base++) {
-    it(`base ${base} : b places, sans chevauchement, dans la boîte, nettement plus grande que son contenu`, () => {
+    it(`base ${base} : b places sans chevauchement, chaque ordre nettement plus grand, taille raisonnable`, () => {
       for (let order = 1; order <= 14; order++) {
         const box = boxLayout(base, order)
         const child = boxLayout(base, order - 1)
         expect(box.slots.length).toBe(base)
-        expect(box.w * box.h).toBeGreaterThan(1.05 * base * child.w * child.h)
-        for (const s of box.slots) {
-          expect(Math.abs(s.x) + child.w / 2).toBeLessThan(box.w / 2)
-          expect(Math.abs(s.y) + child.h / 2).toBeLessThan(box.h / 2)
-        }
+        expect(box.w * box.h).toBeGreaterThanOrEqual(1.55 * child.w * child.h)
         box.slots.forEach((a, i) => box.slots.slice(i + 1).forEach((b) => {
           const apart = Math.abs(a.x - b.x) >= child.w || Math.abs(a.y - b.y) >= child.h
           expect(apart).toBe(true)
         }))
       }
+      // La plus grande boîte possible (10 000 objets au plus) reste de taille raisonnable.
+      const top = Math.floor(Math.log(10000) / Math.log(base))
+      const { w, h } = boxLayout(base, top)
+      expect(Math.max(w, h)).toBeLessThan(60)
     })
   }
 

@@ -1,6 +1,6 @@
 /** Dessin : canevas fixe (éléments, sélection) et canevas superposé (lasso, éléments déplacés). */
 
-import { boxLayout, toWorld } from './box'
+import { boxLayout } from './box'
 import type { Collection, Item, Point, Selection } from './model'
 import type { World } from './place'
 
@@ -57,8 +57,19 @@ const rgba = (c: RGB, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`
 
 /** Arrondi des coins, en part du plus petit côté : barquette très arrondie, conteneur à coins droits. */
 const CORNER = [0, 0.42, 0.2, 0.07, 0]
-/** Taille à l'écran (px) en dessous de laquelle le contenu d'une boîte se simplifie. */
-const MIN_CHILD_PX = 3
+/** Fond de la scène (--bg) : les aplats des boîtes en sont un mélange opaque. */
+const BG: RGB = [18, 21, 28]
+const mixRGB = (a: RGB, b: RGB, f: number): RGB => [0, 1, 2].map((i) => Math.round(a[i] + (b[i] - a[i]) * f)) as RGB
+/** Emblème des boîtes fermées : icône Lucide « package » (ISC), recopiée de la source officielle, viewBox 24. */
+const PACKAGE = [
+  'M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z',
+  'M12 22V12',
+  'M3.29 7 12 12 20.71 7', // <polyline points="3.29 7 12 12 20.71 7" />
+  'M7.5 4.27l9 5.15', // « m7.5 4.27 9 5.15 » : un m initial est absolu, mais pas une fois les tracés mis bout à bout
+].join(' ')
+let packagePath: Path2D | null = null
+/** Taille à l'écran (px) en dessous de laquelle l'emblème n'est plus dessiné. */
+const MIN_EMBLEM_PX = 9
 /** Rayon minimal d'un objet à l'écran (px) : en dessous, il disparaîtrait sur le fond sombre. */
 const MIN_DOT_PX = 0.8
 
@@ -79,9 +90,9 @@ export function fitView(world: World, w: number, h: number, pad = 12): View {
 export const toScreen = (v: View, p: Point): Point => ({ x: v.ox + p.x * v.scale, y: v.oy + p.y * v.scale })
 export const toWorldPoint = (v: View, p: Point): Point => ({ x: (p.x - v.ox) / v.scale, y: (p.y - v.oy) / v.scale })
 
-/** Ce qu'il faut dessiner, à plat : boîtes (parents avant contenu), puis objets en un seul tracé. */
+/** Ce qu'il faut dessiner : les boîtes, puis les objets en un seul tracé. */
 interface Batch {
-  boxes: { it: Item; x: number; y: number; angle: number; full: boolean; selected: boolean }[]
+  boxes: { it: Item; selected: boolean }[]
   objects: number[]
   selectedObjects: number[]
 }
@@ -165,7 +176,11 @@ export class Renderer {
 
   private drawItems(ctx: CanvasRenderingContext2D, items: readonly Item[], base: number, scale: number, selection: Selection) {
     const batch: Batch = { boxes: [], objects: [], selectedObjects: [] }
-    for (const it of items) collect(batch, it, it.x, it.y, it.angle, base, scale, selection.has(it.id))
+    for (const it of items) {
+      const selected = selection.has(it.id)
+      if (it.order > 0) batch.boxes.push({ it, selected })
+      else (selected ? batch.selectedObjects : batch.objects).push(it.x, it.y)
+    }
     for (const b of batch.boxes) drawBox(ctx, b, base, scale)
     const r = Math.max(0.5, MIN_DOT_PX / scale)
     drawDots(ctx, batch.objects, r, rgba(OBJECT_COLOR))
@@ -174,23 +189,6 @@ export class Renderer {
       drawDots(ctx, batch.selectedObjects, r, rgba(ACCENT))
     }
   }
-}
-
-/** Parcourt un élément et son contenu visible ; positions calculées sans transformation du canevas. */
-function collect(batch: Batch, it: Item, x: number, y: number, angle: number, base: number, scale: number, selected: boolean) {
-  if (it.order === 0) {
-    ;(selected ? batch.selectedObjects : batch.objects).push(x, y)
-    return
-  }
-  const child = boxLayout(base, it.order - 1)
-  const full = Math.min(child.w, child.h) * scale < MIN_CHILD_PX
-  batch.boxes.push({ it, x, y, angle, full, selected })
-  if (full) return
-  const { slots } = boxLayout(base, it.order)
-  it.children.forEach((ch, i) => {
-    const p = toWorld({ x, y, angle }, slots[i])
-    collect(batch, ch, p.x, p.y, angle, base, scale, false)
-  })
 }
 
 function drawDots(ctx: CanvasRenderingContext2D, xy: number[], r: number, color: string) {
@@ -205,61 +203,62 @@ function drawDots(ctx: CanvasRenderingContext2D, xy: number[], r: number, color:
 }
 
 /**
- * Une boîte : silhouette propre à l'ordre (proportions et coins), fond teinté, et autant de traits
- * de contour que l'ordre (4 au plus). Si son contenu est trop petit à l'écran, l'intérieur est plein.
+ * Une boîte fermée : silhouette propre à l'ordre (proportions et coins), aplat opaque de sa couleur,
+ * autant de traits de contour que l'ordre (4 au plus), et l'emblème « package » au centre.
+ * Rien de son contenu ne se voit.
  */
 function drawBox(ctx: CanvasRenderingContext2D, b: Batch['boxes'][number], base: number, scale: number) {
   const { order } = b.it
   const { w, h } = boxLayout(base, order)
   const color = colorOf(order)
-  const corner = (k: number, ww: number, hh: number) => Math.max(0, CORNER[Math.min(k, 4)] * Math.min(ww, hh))
+  const radius = (inset: number) => Math.max(0, CORNER[Math.min(order, 4)] * Math.min(w, h) - inset)
   ctx.save()
-  ctx.translate(b.x, b.y)
-  ctx.rotate(b.angle)
+  ctx.translate(b.it.x, b.it.y)
+  ctx.rotate(b.it.angle)
 
   ctx.beginPath()
-  ctx.roundRect(-w / 2, -h / 2, w, h, corner(order, w, h))
-  ctx.fillStyle = rgba(color, 0.14)
+  ctx.roundRect(-w / 2, -h / 2, w, h, radius(0))
+  ctx.fillStyle = rgba(mixRGB(BG, color, b.selected ? 0.42 : 0.3))
   ctx.fill()
-
-  // Contenu simplifié : l'intérieur, teinté de la couleur du contenu.
-  if (b.full) {
-    const child = boxLayout(base, order - 1)
-    const inset = Math.min(w, h) * 0.08
-    const iw = w - 2 * inset, ih = h - 2 * inset
-    ctx.beginPath()
-    ctx.roundRect(-iw / 2, -ih / 2, iw, ih, corner(order - 1, child.w, child.h) * 0.5)
-    ctx.fillStyle = rgba(colorOf(order - 1), 0.45)
-    ctx.fill()
-  }
 
   // Traits de contour, de l'extérieur vers l'intérieur : 1 trait pour b, 2 pour b², … 4 au plus.
   const strokes = Math.min(order, 4)
-  const lw = 1.4 / scale
-  const room = (Math.min(w, h) * 0.18) / strokes
-  const step = Math.min(3.2 / scale, room)
-  ctx.lineWidth = Math.min(lw, step * 0.6)
-  ctx.strokeStyle = rgba(color, 0.95)
+  const room = (Math.min(w, h) * 0.2) / strokes
+  const step = Math.min(3.4 / scale, room)
+  ctx.lineWidth = Math.min(1.6 / scale, step * 0.6)
+  ctx.strokeStyle = rgba(color)
   for (let k = 0; k < strokes; k++) {
     const inset = ctx.lineWidth / 2 + k * step
     const sw = w - 2 * inset, sh = h - 2 * inset
     if (sw <= 0 || sh <= 0) break
     ctx.beginPath()
-    ctx.roundRect(-sw / 2, -sh / 2, sw, sh, Math.max(0, corner(order, w, h) - inset))
+    ctx.roundRect(-sw / 2, -sh / 2, sw, sh, radius(inset))
     ctx.stroke()
+  }
+
+  // Emblème : la même icône pour tous les ordres, elle dit seulement « boîte fermée ».
+  const size = Math.min(w, h) * 0.5
+  if (size * scale >= MIN_EMBLEM_PX) {
+    packagePath ??= new Path2D(PACKAGE)
+    const k = size / 24
+    ctx.save()
+    ctx.translate(-size / 2, -size / 2)
+    ctx.scale(k, k)
+    ctx.lineWidth = 2
+    ctx.lineCap = 'round'
+    ctx.lineJoin = 'round'
+    ctx.strokeStyle = rgba(color, 0.85)
+    ctx.stroke(packagePath)
+    ctx.restore()
   }
 
   if (b.selected) {
     const out = 3 / scale
     ctx.beginPath()
-    ctx.roundRect(-w / 2 - out, -h / 2 - out, w + 2 * out, h + 2 * out, corner(order, w, h) + out)
+    ctx.roundRect(-w / 2 - out, -h / 2 - out, w + 2 * out, h + 2 * out, radius(0) + out)
     ctx.lineWidth = 2.5 / scale
     ctx.strokeStyle = rgba(ACCENT)
     ctx.stroke()
-    ctx.beginPath()
-    ctx.roundRect(-w / 2, -h / 2, w, h, corner(order, w, h))
-    ctx.fillStyle = rgba(ACCENT, 0.18)
-    ctx.fill()
   }
   ctx.restore()
 }

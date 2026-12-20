@@ -94,10 +94,11 @@ Décisions prises en cours de route : date, choix, raison.
 - 2026-12-20 — Objets et boîtes se déplacent à la main. Le point de départ du geste distingue lasso (vide) et déplacement (élément).
 - 2026-12-20 — Chaque ordre a un dessin distinct, de plus en plus grand, qui suggère l'ordre.
 - 2026-12-20 — Au rangement, les éléments en trop sont les plus éloignés du centre de la sélection ; chaque boîte part de l'élément le plus excentré et prend ses plus proches voisins. Raison : boîtes compactes, et le bord du lasso est souvent pris par mégarde.
-- 2026-12-20 — Une boîte ouverte libère ses éléments là où on les voyait. Raison : rien ne saute à l'écran.
+- 2026-12-20 — Une boîte ouverte libère ses éléments en grille autour de son centre (remplace : « là où on les voyait », puisque les boîtes sont désormais fermées).
 - 2026-12-20 — Annuler redonne la sélection d'avant l'action. Raison : corriger un lasso d'un clic.
-- 2026-12-20 — Écarts et marges des boîtes : une part fixe plus une petite part de la taille du contenu (et non une part seule). Raison : en base 2, sur 14 ordres, les boîtes devenaient démesurées. Base 10 : barquette 2,3, caisse 1,15, palette 2,2, conteneur 1,15 (rapport des côtés).
+- 2026-12-20 — Écarts et marges des boîtes : une part fixe plus une petite part de la taille du contenu (et non une part seule). Raison : en base 2, sur 14 ordres, les boîtes devenaient démesurées. Base 10 : barquette 2,3, caisse 1,15, palette 2,2, conteneur 1,15 (rapport des côtés). (Dépassé par les boîtes fermées, plus bas : il n'y a plus de marge intérieure.)
 - 2026-12-20 — Déplacer : les éléments gênants ne s'écartent qu'au lâcher. Raison : geste fluide, rien ne bouge sans raison.
 - 2026-12-20 — Densité de départ : environ 15 % du cadre couvert.
 - 2026-12-20 — Agrandir le monde écarte les éléments du centre dans la même proportion : à l'écran, tout rétrécit sans bouger. La place libre se cherche à proximité ; au-delà, le monde s'agrandit. Raison : un rangement en base 2 de 10 000 objets passait de 10 s à moins de 50 ms.
 - 2026-12-20 — Provisoire jusqu'à l'étape 4 : `?n=347&b=10&seed=1` dans l'adresse fixe N, la base et la graine.
+- 2026-12-20 — Boîtes fermées : opaques, rien du contenu ne se voit ni ne se compte. Ordre lu à la silhouette, aux traits, à la couleur et à la taille ; emblème Lucide `package` commun à toutes. Surface ×√b par ordre (au moins ×1,6), indépendante du contenu. Raison : l'élève ne doit pas pouvoir recompter l'intérieur d'une boîte. L'animation de l'étape 3 montrera le remplissage et l'ouverture.

@@ -1,16 +1,14 @@
-/** Grille interne et dimensions d'une boîte (SPECS §6). Aucun accès au DOM. */
+/** Dimensions d'une boîte fermée et grille de son contenu (SPECS §6). Aucun accès au DOM. */
 
 import type { Point } from './model'
 
 /** Diamètre d'un objet, unité du monde. */
 export const OBJECT_SIZE = 1
-/**
- * Écart entre deux éléments d'une boîte et marge intérieure : une part fixe (en diamètres d'objet)
- * plus une petite part du plus petit côté de l'élément. Une part proportionnelle trop grande
- * ferait exploser la taille des boîtes dans les petites bases (14 ordres en base 2).
- */
-const GAP = [0.15, 0.03]
-const PAD = [0.25, 0.04]
+/** Surface d'une boîte d'ordre k : BOX_AREA × r^k, avec r = √b, mais au moins MIN_GROWTH. */
+const BOX_AREA = 2.5
+const MIN_GROWTH = 1.6
+/** Écart entre deux éléments sortis d'une boîte : une part fixe plus une petite part de leur taille. */
+const GAP = [0.3, 0.05]
 
 /**
  * Longueur de chaque ligne de la grille, la plus longue d'abord.
@@ -24,14 +22,20 @@ export function gridLines(base: number): number[] {
   return Array(rows).fill(base / rows)
 }
 
+/** Facteur de surface d'un ordre au suivant. */
+export const growth = (base: number) => Math.max(Math.sqrt(base), MIN_GROWTH)
+
 export interface BoxLayout {
-  /** Largeur et hauteur, avant inclinaison. */
+  /** Largeur et hauteur de la boîte fermée, avant inclinaison. */
   readonly w: number
   readonly h: number
   /** Vrai si les lignes de la grille sont horizontales (ordres impairs), faux si verticales. */
   readonly horizontal: boolean
   readonly lines: readonly number[]
-  /** Centre de chaque place, relatif au centre de la boîte, ligne après ligne. */
+  /**
+   * Grille du contenu, qui ne se voit pas : là où les éléments sortent à l'ouverture
+   * (et d'où partira l'animation). Centre de chaque place, relatif au centre de la boîte, ligne après ligne.
+   */
   readonly slots: readonly Point[]
 }
 
@@ -48,6 +52,10 @@ export function boxLayout(base: number, order: number): BoxLayout {
   return layout
 }
 
+/**
+ * Boîte fermée : sa silhouette suit la grille de son contenu (proportions), mais sa surface
+ * ne vient pas du contenu : elle est multipliée par √b à chaque ordre.
+ */
 function compute(base: number, order: number): BoxLayout {
   const child = boxLayout(base, order - 1)
   // Le sens de la grille alterne d'un ordre à l'autre : les boîtes restent compactes.
@@ -56,9 +64,7 @@ function compute(base: number, order: number): BoxLayout {
   // « Primaire » : le long d'une ligne ; « secondaire » : d'une ligne à la suivante.
   const cp = horizontal ? child.w : child.h
   const cs = horizontal ? child.h : child.w
-  const unit = Math.min(child.w, child.h)
-  const gap = GAP[0] + GAP[1] * unit
-  const pad = PAD[0] + PAD[1] * unit
+  const gap = GAP[0] + GAP[1] * Math.min(child.w, child.h)
   const along = (n: number) => n * cp + (n - 1) * gap
   const primary = along(lines[0])
   const secondary = lines.length * cs + (lines.length - 1) * gap
@@ -72,9 +78,10 @@ function compute(base: number, order: number): BoxLayout {
       slots.push(horizontal ? { x: p, y: s } : { x: s, y: p })
     }
   })
-  const w = (horizontal ? primary : secondary) + 2 * pad
-  const h = (horizontal ? secondary : primary) + 2 * pad
-  return { w, h, horizontal, lines, slots }
+  const aspect = horizontal ? primary / secondary : secondary / primary
+  const area = BOX_AREA * growth(base) ** order
+  const w = Math.sqrt(area * aspect)
+  return { w, h: area / w, horizontal, lines, slots }
 }
 
 /** Passe d'un point relatif à la boîte (non inclinée) au monde. */

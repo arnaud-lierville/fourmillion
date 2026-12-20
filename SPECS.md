@@ -42,7 +42,7 @@ Exemples de référence (b = 10), à reprendre tels quels dans les tests :
 | 7 objets, 12 boîtes de 10 | 1 | 7 objets, 2 boîtes de 10, 1 boîte de 100 |
 | 7 objets, 4 boîtes de 10, 3 boîtes de 100 | aucun | inchangé |
 
-**Ouvrir une boîte** libère ses b éléments, de l'ordre juste en dessous. Une boîte de 100 redonne 10 boîtes de 10. Ils restent là où on les voyait dans la boîte, avec son inclinaison.
+**Ouvrir une boîte** libère ses b éléments, de l'ordre juste en dessous. Une boîte de 100 redonne 10 boîtes de 10. Ils sortent en grille autour du centre de la boîte, avec son inclinaison ; ils prennent plus de place qu'elle, donc les voisins s'écartent.
 
 **Collection finie** : il reste moins de b éléments libres de chaque ordre.
 
@@ -91,22 +91,24 @@ Quand N est affiché, les nombres exacts sont donnés partout.
 
 ## 6. Formes et disposition
 
+**Des boîtes fermées.** Une boîte est opaque : on ne voit rien de son contenu, à aucun zoom, et rien ne permet de le dénombrer. On sait qu'elle contient b éléments parce qu'on l'a vue se remplir, et on peut l'ouvrir.
+
 **Reconnaître l'ordre d'un coup d'œil.** Un objet et chaque sorte de boîte ont un dessin différent, de plus en plus grand, qui suggère l'ordre. En base 10 : ◆
 
 | Ordre | Valeur | Silhouette | Contour |
 |---|---|---|---|
 | 0 | 1 | pastille ronde | aucun |
-| 1 | 10 | barquette allongée, coins très arrondis, 5 × 2 pastilles | 1 trait |
-| 2 | 100 | caisse presque carrée, 10 barquettes | 2 traits |
-| 3 | 1 000 | grande palette allongée, coins peu arrondis, 10 caisses | 3 traits |
-| 4 | 10 000 | conteneur presque carré, coins droits, 10 palettes | 4 traits |
+| 1 | 10 | barquette allongée, coins très arrondis | 1 trait |
+| 2 | 100 | caisse presque carrée | 2 traits |
+| 3 | 1 000 | grande palette allongée, coins peu arrondis | 3 traits |
+| 4 | 10 000 | conteneur presque carré, coins droits | 4 traits |
 
-- Quatre indices concordent : la taille, la silhouette, le nombre de traits et la couleur. Aucun nombre n'est écrit sur les boîtes.
-- La taille vient du contenu : une boîte est toujours nettement plus grande que celles qu'elle contient, et toutes les boîtes d'un même ordre sont identiques.
-- Le contenu reste visible. Quand il devient trop petit à l'écran, il se simplifie, mais la silhouette, les traits et la couleur restent lisibles.
-- Dans les autres bases, la silhouette suit la grille du contenu. Au-delà de l'ordre 4, le nombre de traits reste à 4 : la taille et la couleur prennent le relais.
+- Quatre indices concordent : la taille, la silhouette, le nombre de traits et la couleur (aplat opaque). Aucun nombre n'est écrit sur les boîtes.
+- Au centre de chaque boîte, le même emblème, l'icône Lucide `package` (carton fermé), dans la couleur de l'ordre. Il dit seulement « boîte fermée » ; il disparaît quand la boîte est trop petite à l'écran.
+- La taille ne vient pas du contenu : la surface est multipliée par √b à chaque ordre (au moins par 1,6), et toutes les boîtes d'un même ordre sont identiques. En base 10, le conteneur fait environ 10 fois la largeur d'un objet.
+- Les proportions suivent la grille du contenu (ci-dessous). Au-delà de l'ordre 4, le nombre de traits reste à 4 : la taille et la couleur prennent le relais.
 
-**Dans une boîte.** Le contenu forme une grille : 5 × 2 pour b = 10. Pour les autres bases, la grille exacte la plus proche du carré (4 × 3 pour 12, 3 × 3 pour 9), ou deux rangées inégales pour 5, 7 et 11 (3 + 2, 4 + 3, 6 + 5). Le sens de la grille alterne d'un ordre à l'autre, pour que les boîtes restent compactes.
+**Grille du contenu.** Elle ne se voit pas : c'est là que les éléments sortent à l'ouverture, et d'où part l'animation du rangement. 5 × 2 pour b = 10. Pour les autres bases, la grille exacte la plus proche du carré (4 × 3 pour 12, 3 × 3 pour 9), ou deux rangées inégales pour 5, 7 et 11 (3 + 2, 4 + 3, 6 + 5). Le sens de la grille alterne d'un ordre à l'autre, pour que les boîtes restent compactes.
 
 **Les objets au départ.** Répartis au hasard dans le cadre, sans chevauchement ni alignement visible. Ils couvrent environ 15 % du cadre : le lasso passe entre eux, et les boîtes ont de quoi se poser.
 
@@ -146,7 +148,7 @@ Quand N est affiché, les nombres exacts sont donnés partout.
 **Apparence.**
 - Thème sombre du dépôt de référence, lisible en vidéoprojection.
 - Chaque ordre a sa couleur, en plus de sa forme (§6). Les petites bases donnent beaucoup d'ordres (14 tailles, de 0 à 13, pour 10 000 en base 2) : les couleurs se répètent par cycle.
-- Rangement animé en moins de 600 ms, sans bloquer le geste suivant. `prefers-reduced-motion` supprime l'animation.
+- Rangement animé en moins de 600 ms, sans bloquer le geste suivant : les éléments glissent dans la boîte, puis elle se ferme. À l'ouverture, ils ressortent. `prefers-reduced-motion` supprime l'animation.
 - Icônes Lucide uniquement, recopiées depuis la source officielle. Infobulle et nom accessible sur chaque bouton.
 - Textes en français, espace insécable dans les grands nombres (3 407).
 

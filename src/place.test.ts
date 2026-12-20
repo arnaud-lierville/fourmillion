@@ -141,8 +141,9 @@ describe('parties complètes : jamais de chevauchement', () => {
     expect(panel.selection.size).toBe(0)
   })
 
-  it('une boîte de 10 000 tient : la forme de l\'emprise suit la boîte', () => {
+  it('l\'emprise d\'une boîte suit la boîte fermée', () => {
     const s = shapeOf({ id: 0, order: 4, x: 0, y: 0, angle: 0, children: [] }, 10)
-    expect(s.hw).toBeGreaterThan(50)
+    expect(s.round).toBe(false)
+    expect(s.hw).toBeGreaterThan(5)
   })
 })

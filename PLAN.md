@@ -123,3 +123,4 @@ Décisions prises en cours de route : date, choix, raison.
 - 2026-12-20 — « Nouveau tirage » retire tous les cadres ; les autres boutons et le clavier agissent sur le cadre actif.
 - 2026-12-20 — Nombre de cadres : un bouton qui fait défiler 1 → 4 (icônes square, columns-2, columns-3, layout-grid).
 - 2026-12-20 — Emblèmes de la logistique par rang (colis, lot, palette, conteneur, camion, train, cargo, entrepôt), avec ces noms dans les textes ; base 2 : `package` et « boîtes » partout ; icône aussi dans les silhouettes du tableau.
+- 2026-12-20 — On transporte des œufs : objets dessinés en œufs ; échelle boîte (egg), carton, lot, palette, conteneur, camion, cargo, entrepôt ; textes « … de 100 œufs » ; base 2 : boîte puis lots.

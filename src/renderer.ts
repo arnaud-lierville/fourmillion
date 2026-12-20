@@ -184,6 +184,7 @@ export class Renderer {
     const x0 = -view.ox / scale, y0 = -view.oy / scale
     const x1 = (this.w - view.ox) / scale, y1 = (this.h - view.oy) / scale
     const dots = new Map<string, { xy: number[]; r: number; alpha: number; selected: boolean }>()
+    const eggs = eggShaped(scale)
     const r0 = Math.max(0.5, MIN_DOT_PX / scale)
     for (const d of list) {
       const { w, h } = boxLayout(base, d.it.order)
@@ -198,28 +199,46 @@ export class Renderer {
       const key = `${d.selected}|${alpha}|${Math.round(r * scale * 4)}`
       let batch = dots.get(key)
       if (!batch) dots.set(key, (batch = { xy: [], r, alpha, selected: d.selected }))
-      batch.xy.push(d.x, d.y)
+      batch.xy.push(d.x, d.y, d.angle)
     }
     for (const b of dots.values()) {
       ctx.globalAlpha = b.alpha
       if (b.selected) {
-        drawDots(ctx, b.xy, b.r + 2.5 / scale, rgba(ACCENT, 0.35))
-        drawDots(ctx, b.xy, b.r, rgba(ACCENT))
+        drawDots(ctx, b.xy, b.r + 2.5 / scale, rgba(ACCENT, 0.35), eggs)
+        drawDots(ctx, b.xy, b.r, rgba(ACCENT), eggs)
       } else {
-        drawDots(ctx, b.xy, b.r, rgba(OBJECT_COLOR))
+        drawDots(ctx, b.xy, b.r, rgba(OBJECT_COLOR), eggs)
       }
     }
     ctx.globalAlpha = 1
   }
 }
 
-function drawDots(ctx: CanvasRenderingContext2D, xy: number[], r: number, color: string) {
+/** Les œufs ne prennent leur forme qu'à partir de 3 px de rayon ; en dessous, un rond suffit. */
+const EGG_MIN_PX = 3
+const eggShaped = (scale: number) => 0.5 * scale >= EGG_MIN_PX
+
+/**
+ * Objets d'un même lot, en un seul tracé (x, y, inclinaison à la suite). Un œuf tient dans le cercle
+ * de l'objet : moitié ronde en bas, moitié plus pointue en haut, incliné comme l'objet.
+ */
+function drawDots(ctx: CanvasRenderingContext2D, xy: number[], r: number, color: string, eggs: boolean) {
   if (!xy.length) return
   ctx.fillStyle = color
   ctx.beginPath()
-  for (let i = 0; i < xy.length; i += 2) {
-    ctx.moveTo(xy[i] + r, xy[i + 1])
-    ctx.arc(xy[i], xy[i + 1], r, 0, 2 * Math.PI)
+  const rx = 0.74 * r
+  for (let i = 0; i < xy.length; i += 3) {
+    const x = xy[i], y = xy[i + 1], a = xy[i + 2]
+    if (!eggs) {
+      ctx.moveTo(x + r, y)
+      ctx.arc(x, y, r, 0, 2 * Math.PI)
+      continue
+    }
+    // Centre décalé vers le bas de l'œuf pour qu'il remplisse le cercle (de −r à +r).
+    const cx = x - Math.sin(a) * 0.1 * r, cy = y + Math.cos(a) * 0.1 * r
+    ctx.moveTo(cx + Math.cos(a) * rx, cy + Math.sin(a) * rx)
+    ctx.ellipse(cx, cy, rx, 0.9 * r, a, 0, Math.PI)
+    ctx.ellipse(cx, cy, rx, 1.1 * r, a, Math.PI, 2 * Math.PI)
   }
   ctx.fill()
 }

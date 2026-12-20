@@ -108,14 +108,15 @@ Quand N est affiché, les nombres exacts sont donnés partout.
 | 4 | 10 000 | conteneur presque carré, coins droits | 4 traits |
 
 - Quatre indices concordent : la taille, la silhouette, le nombre de traits et la couleur (aplat opaque). Aucun nombre n'est écrit sur les boîtes.
-- Au centre de chaque boîte, un emblème de la logistique, dans la couleur de l'ordre ; il disparaît quand la boîte est trop petite à l'écran. Une icône Lucide par rang, et son nom dans les textes (tableau, compteur, lecteurs d'écran), suivi du nombre d'objets contenus (« 3 palettes de 1 000 ») :
+- On transporte des œufs. Les objets sont des œufs : petits ovales couleur coquille, pointus vers le haut (un rond quand ils font moins de 3 px). On les attrape dans le même cercle qu'avant.
+- Au centre de chaque boîte, un emblème de la logistique, dans la couleur de l'ordre ; il disparaît quand la boîte est trop petite à l'écran. Une icône Lucide par rang, et son nom dans les textes (tableau, compteur, lecteurs d'écran), suivi du nombre d'œufs contenus (« 4 cartons de 100 œufs ») :
 
   | Rang | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
   |---|---|---|---|---|---|---|---|---|
-  | Nom | colis | lot | palette | conteneur | camion | train | cargo | entrepôt |
-  | Icône | `package` | `boxes` | `forklift` | `container` | `truck` | `train-front` | `ship` | `warehouse` |
+  | Nom | boîte (d'œufs) | carton | lot | palette | conteneur | camion | cargo | entrepôt |
+  | Icône | `egg` | `package` | `boxes` | `forklift` | `container` | `truck` | `ship` | `warehouse` |
 
-- Huit rangs suffisent dès la base 3 (au plus 8 rangs avec 10 000 objets). En base 2 (jusqu'à 13 rangs), toutes les boîtes gardent `package` et s'appellent « boîtes de 4 », « boîtes de 8 »… : mieux vaut pas d'échelle qu'une échelle qui recommence.
+- Huit rangs suffisent dès la base 3 (au plus 8 rangs avec 10 000 objets). En base 2 (jusqu'à 13 rangs) : boîtes de 2 œufs au rang 1, puis des lots à tous les rangs au-dessus (« lots de 4 œufs », « lots de 8 œufs »…).
 - La silhouette de chaque ordre, dans le tableau et le compteur, porte aussi l'icône : dedans si elle y tient, sinon au-dessus.
 - La taille ne vient pas du contenu : la surface est multipliée par √b à chaque ordre (au moins par 1,6), et toutes les boîtes d'un même ordre sont identiques. En base 10, le conteneur fait environ 10 fois la largeur d'un objet.
 - Les proportions suivent la grille du contenu (ci-dessous). Au-delà de l'ordre 4, le nombre de traits reste à 4 : la taille et la couleur prennent le relais.

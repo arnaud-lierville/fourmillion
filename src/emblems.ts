@@ -1,5 +1,5 @@
 /**
- * Emblèmes des boîtes : une échelle d'icônes de la logistique, une par rang, avec son nom (SPECS §6).
+ * Emblèmes des boîtes : on transporte des œufs. Une échelle d'icônes de la logistique, une par rang, avec son nom (SPECS §6).
  * Tracés recopiés des icônes Lucide officielles (lucide-icons/lucide, dossier icons), un tracé par élément :
  * cercles et lignes brisées sont réécrits en tracés équivalents. Aucun accès au DOM.
  */
@@ -16,12 +16,21 @@ export interface Emblem {
   readonly paths: readonly string[]
 }
 
-/** Du rang 1 au rang 8 : colis, lot, palette, conteneur, camion, train, cargo, entrepôt. */
+/** Du rang 1 au rang 8 : boîte (d'œufs), carton, lot, palette, conteneur, camion, cargo, entrepôt. */
 export const LOGISTICS: readonly Emblem[] = [
   {
+    icon: 'egg',
+    name: 'boîte',
+    plural: 'boîtes',
+    feminine: true,
+    paths: [
+      'M12 2C8 2 4 8 4 14a8 8 0 0 0 16 0c0-6-4-12-8-12',
+    ],
+  },
+  {
     icon: 'package',
-    name: 'colis',
-    plural: 'colis',
+    name: 'carton',
+    plural: 'cartons',
     feminine: false,
     paths: [
       'M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z',
@@ -92,20 +101,6 @@ export const LOGISTICS: readonly Emblem[] = [
     ],
   },
   {
-    icon: 'train-front',
-    name: 'train',
-    plural: 'trains',
-    feminine: false,
-    paths: [
-      'M8 3.1V7a4 4 0 0 0 8 0V3.1',
-      'm9 15-1-1',
-      'm15 15 1-1',
-      'M9 19c-2.8 0-5-2.2-5-5v-4a8 8 0 0 1 16 0v4c0 2.8-2.2 5-5 5Z',
-      'm8 19-2 3',
-      'm16 19 2 3',
-    ],
-  },
-  {
     icon: 'ship',
     name: 'cargo',
     plural: 'cargos',
@@ -132,9 +127,6 @@ export const LOGISTICS: readonly Emblem[] = [
   },
 ]
 
-/** Quand l'échelle ne suffit pas (base 2) : la même boîte à tous les rangs. */
-export const GENERIC: Emblem = { ...LOGISTICS[0], name: 'boîte', plural: 'boîtes', feminine: true }
-
 /** Rang le plus haut qu'une base peut atteindre avec au plus MAX_TOTAL objets. */
 export function maxOrder(base: number): number {
   let order = 0
@@ -142,8 +134,12 @@ export function maxOrder(base: number): number {
   return order
 }
 
-/** Emblème d'un rang : l'échelle logistique si elle couvre tous les rangs de la base, sinon la boîte générique. */
+/**
+ * Emblème d'un rang : l'échelle entière si elle couvre tous les rangs de la base ; sinon (base 2)
+ * la boîte d'œufs au rang 1, puis des lots à tous les rangs au-dessus.
+ */
 export function emblemOf(base: number, order: number): Emblem | null {
   if (order < 1) return null
-  return maxOrder(base) <= LOGISTICS.length ? LOGISTICS[order - 1] : GENERIC
+  if (maxOrder(base) <= LOGISTICS.length) return LOGISTICS[order - 1]
+  return order === 1 ? LOGISTICS[0] : LOGISTICS[2]
 }

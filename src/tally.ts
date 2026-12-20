@@ -13,7 +13,8 @@ const ICON_ABOVE = 12
 /** Petite silhouette d'un ordre, comme sur la scène, en SVG ; son emblème dedans s'il y tient, sinon au-dessus. */
 export function badge(base: number, order: number): string {
   const { fill, stroke } = orderColors(order)
-  if (order === 0) return `<svg class="badge" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="${fill}"/></svg>`
+  // Un œuf : le contour de l'icône Lucide `egg`, rempli.
+  if (order === 0) return `<svg class="badge" viewBox="3 1 18 22" width="10" height="12" aria-hidden="true"><path d="${emblemOf(base, 1)!.paths[0]}" fill="${fill}"/></svg>`
   const { w, h } = boxLayout(base, order)
   const k = 26 / Math.max(w, h)
   const bw = w * k, bh = h * k

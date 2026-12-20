@@ -147,16 +147,51 @@ function makeBox(id: number, order: number, members: readonly Item[], base: numb
   return { id, order, x, y, angle, children }
 }
 
+/** Disposition des éléments à l'ouverture : en désordre (par défaut) ou en grille. */
+export type OpenLayout = 'scatter' | 'grid'
+
+/** Part de la surface du nuage couverte par les éléments sortis en désordre. */
+const SCATTER_DENSITY = 0.3
+
 /**
- * Ouvre une boîte libre : ses b éléments reprennent la place où on les voyait,
- * avec l'inclinaison de la boîte. Renvoie la collection inchangée si l'élément n'est pas une boîte libre.
+ * Ouvre une boîte libre : ses b éléments sortent autour de son centre, en grille (avec l'inclinaison
+ * de la boîte) ou en désordre (si `rng` est donné : au hasard dans un disque, sans se chevaucher,
+ * chacun incliné au hasard). Renvoie la collection inchangée si l'élément n'est pas une boîte libre.
  */
-export function openBox(c: Collection, id: number): Collection {
+export function openBox(c: Collection, id: number, rng?: Rng): Collection {
   const index = c.items.findIndex((it) => it.id === id)
   const box = c.items[index]
   if (!box || box.order === 0) return c
-  const { slots } = boxLayout(c.base, box.order)
-  const released = box.children.map((ch, i) => ({ ...ch, ...toWorld(box, slots[i]), angle: box.angle }))
+  let released: Item[]
+  if (rng) {
+    const points = scatterAround(box, c.base, rng)
+    released = box.children.map((ch, i) => ({ ...ch, ...points[i], angle: ch.order === 0 ? 0 : (rng() * 2 - 1) * MAX_TILT }))
+  } else {
+    const { slots } = boxLayout(c.base, box.order)
+    released = box.children.map((ch, i) => ({ ...ch, ...toWorld(box, slots[i]), angle: box.angle }))
+  }
   const items = [...c.items.slice(0, index), ...released, ...c.items.slice(index + 1)]
   return { ...c, items }
+}
+
+/**
+ * b points au hasard dans un disque centré sur la boîte, assez espacés pour que les éléments
+ * (vus comme des disques de la taille de leur diagonale) ne se chevauchent pas.
+ */
+function scatterAround(box: Item, base: number, rng: Rng): Point[] {
+  const child = boxLayout(base, box.order - 1)
+  const d = Math.hypot(child.w, child.h) + 0.3
+  // b disques de diamètre d couvrent SCATTER_DENSITY du disque de rayon `radius`.
+  let radius = (d / 2) * Math.sqrt(base / SCATTER_DENSITY)
+  for (;;) {
+    const points: Point[] = []
+    for (let attempt = 0; attempt < 400 && points.length < base; attempt++) {
+      const a = rng() * 2 * Math.PI
+      const r = Math.sqrt(rng()) * radius
+      const p = { x: box.x + r * Math.cos(a), y: box.y + r * Math.sin(a) }
+      if (points.every((q) => Math.hypot(q.x - p.x, q.y - p.y) >= d)) points.push(p)
+    }
+    if (points.length === base) return points
+    radius *= 1.15
+  }
 }

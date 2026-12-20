@@ -68,6 +68,28 @@ describe('ouvrir, annuler, rétablir', () => {
     expect(findOverlap(panel.collection, panel.world)).toBeNull()
   })
 
+  it('ouvrir en désordre (par défaut) : même contenu, sans chevauchement, autour de la boîte, inclinaisons variées', () => {
+    const panel = new Panel(347, 10, 1.6, 8)
+    expect(panel.openLayout).toBe('scatter')
+    panel.groupAll(2)
+    const hundred = panel.collection.items.find((it) => it.order === 2)!
+    panel.open(hundred.id)
+    const out = panel.collection.items.filter((it) => hundred.children.some((ch) => ch.id === it.id))
+    expect(out).toHaveLength(10)
+    expect(new Set(out.map((it) => it.angle.toFixed(6))).size).toBeGreaterThan(1)
+    expect(findOverlap(panel.collection, panel.world)).toBeNull()
+    expect(checkCollection(panel.collection)).toBeNull()
+  })
+
+  it('ouvrir en grille : places de la grille, inclinaison de la boîte', () => {
+    const panel = new Panel(100, 10, 1.6, 9)
+    panel.openLayout = 'grid'
+    panel.groupAll(1)
+    const box = panel.collection.items[0]
+    panel.open(box.id)
+    expect(panel.collection.items.filter((it) => it.order === 0 && box.children.some((ch) => ch.id === it.id)).every((it) => it.angle === box.angle)).toBe(true)
+  })
+
   it('ouvrir un objet ne fait rien', () => {
     const panel = new Panel(20, 10, 1.6, 4)
     expect(panel.open(panel.collection.items[0].id)).toBe(false)

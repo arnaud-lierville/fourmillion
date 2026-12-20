@@ -8,7 +8,7 @@ import { drawnOf, Renderer, type Drawn } from './renderer'
 
 /**
  * Provisoire, en attendant les réglages (étape 4) : l'adresse peut fixer N, b et la graine,
- * par exemple ?n=347&b=10&seed=1. Sans rien, N est tiré jusqu'à 1 000, en base 10.
+ * par exemple ?n=347&b=10&seed=1&ouverture=grille. Sans rien, N est tiré jusqu'à 1 000, en base 10.
  */
 const params = new URLSearchParams(location.search)
 const seed = Number(params.get('seed')) || crypto.getRandomValues(new Uint32Array(1))[0]
@@ -21,6 +21,8 @@ const renderer = new Renderer(sceneCanvas, overlayCanvas)
 renderer.resize()
 
 const panel = new Panel(n, base, renderer.width / Math.max(1, renderer.height), seed)
+// Provisoire, jusqu'à la modale de réglages : ?ouverture=grille pour sortir le contenu en grille.
+if (params.get('ouverture') === 'grille') panel.openLayout = 'grid'
 let camera: Camera = OVERVIEW
 const view = () => viewOf(panel.world, renderer.width, renderer.height, clampCamera(camera, panel.world, renderer.width, renderer.height))
 

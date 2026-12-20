@@ -1,7 +1,7 @@
 /** Un cadre : collection, sélection, historique, monde. Aucun accès au DOM. */
 
 import { drop } from './drag'
-import { group, openBox } from './group'
+import { group, openBox, type OpenLayout } from './group'
 import { canRedo, canUndo, createHistory, record, redo, undo, type History } from './history'
 import { createCollection, createRng, type Collection, type Rng, type Selection } from './model'
 import { createWorld, placeBoxes, scatter, type World } from './place'
@@ -19,6 +19,9 @@ export class Panel {
   version = 0
   /** Appelé quand la collection change (action, annuler, rétablir) : l'écran l'anime. */
   onChange: ((before: Collection, after: Collection) => void) | null = null
+
+  /** Disposition des éléments à l'ouverture d'une boîte (réglage). */
+  openLayout: OpenLayout = 'scatter'
 
   constructor(n: number, base: number, aspect: number, seed: number) {
     this.rng = createRng(seed)
@@ -74,7 +77,8 @@ export class Panel {
     const box = this.collection.items.find((it) => it.id === id)
     if (!box || box.order === 0) return false
     // Ramenés dans le cadre si besoin, puis les voisins qui gênent s'écartent.
-    const placed = drop(openBox(this.collection, id), box.children.map((ch) => ch.id), this.world, 0, 0)
+    const opened = openBox(this.collection, id, this.openLayout === 'scatter' ? this.rng : undefined)
+    const placed = drop(opened, box.children.map((ch) => ch.id), this.world, 0, 0)
     const selection = new Set(this.selection)
     selection.delete(id)
     this.commit({ collection: placed.collection, selection, world: placed.world })

@@ -42,7 +42,7 @@ Exemples de référence (b = 10), à reprendre tels quels dans les tests :
 | 7 objets, 12 boîtes de 10 | 1 | 7 objets, 2 boîtes de 10, 1 boîte de 100 |
 | 7 objets, 4 boîtes de 10, 3 boîtes de 100 | aucun | inchangé |
 
-**Ouvrir une boîte** libère ses b éléments, de l'ordre juste en dessous. Une boîte de 100 redonne 10 boîtes de 10. Ils sortent en grille autour du centre de la boîte, avec son inclinaison ; ils prennent plus de place qu'elle, donc les voisins s'écartent.
+**Ouvrir une boîte** libère ses b éléments, de l'ordre juste en dessous. Une boîte de 100 redonne 10 boîtes de 10. Par défaut, ils sortent en désordre : au hasard autour du centre de la boîte, sans se chevaucher, chacun incliné au hasard. Un réglage les sort plutôt en grille, avec l'inclinaison de la boîte. Ils prennent plus de place qu'elle, donc les voisins s'écartent.
 
 **Collection finie** : il reste moins de b éléments libres de chaque ordre.
 
@@ -112,7 +112,7 @@ Quand N est affiché, les nombres exacts sont donnés partout.
 - La taille ne vient pas du contenu : la surface est multipliée par √b à chaque ordre (au moins par 1,6), et toutes les boîtes d'un même ordre sont identiques. En base 10, le conteneur fait environ 10 fois la largeur d'un objet.
 - Les proportions suivent la grille du contenu (ci-dessous). Au-delà de l'ordre 4, le nombre de traits reste à 4 : la taille et la couleur prennent le relais.
 
-**Grille du contenu.** Elle ne se voit pas : c'est là que les éléments sortent à l'ouverture, et d'où part l'animation du rangement. 5 × 2 pour b = 10. Pour les autres bases, la grille exacte la plus proche du carré (4 × 3 pour 12, 3 × 3 pour 9), ou deux rangées inégales pour 5, 7 et 11 (3 + 2, 4 + 3, 6 + 5). Le sens de la grille alterne d'un ordre à l'autre, pour que les boîtes restent compactes.
+**Grille du contenu.** Elle ne se voit pas : c'est là que les éléments vont se ranger pendant l'animation, et là qu'ils sortent à l'ouverture si le réglage le demande. 5 × 2 pour b = 10. Pour les autres bases, la grille exacte la plus proche du carré (4 × 3 pour 12, 3 × 3 pour 9), ou deux rangées inégales pour 5, 7 et 11 (3 + 2, 4 + 3, 6 + 5). Le sens de la grille alterne d'un ordre à l'autre, pour que les boîtes restent compactes.
 
 **Les objets au départ.** Répartis au hasard dans le cadre, sans chevauchement ni alignement visible. Ils couvrent environ 15 % du cadre : le lasso passe entre eux, et les boîtes ont de quoi se poser.
 
@@ -138,6 +138,7 @@ Quand N est affiché, les nombres exacts sont donnés partout.
 | Base b | de 2 à 12 | 10 |
 | Même base dans tous les cadres | oui, non | oui |
 | Tirage des cadres | indépendants, proches, identiques | indépendants ◆ |
+| Ouverture d'une boîte | en désordre, en grille | en désordre |
 
 - Les réglages sont conservés dans le navigateur.
 - Changer N ou b recommence les cadres concernés ; la modale le dit avant de valider.

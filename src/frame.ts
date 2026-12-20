@@ -10,7 +10,7 @@ import { createRng, isFinished, MAX_BASE, MIN_BASE, type Collection } from './mo
 import type { Panel } from './panel'
 import { drawnOf, Renderer, type Drawn } from './renderer'
 import type { Reveal } from './settings'
-import { renderPhrase, renderSelection, renderTally } from './tally'
+import { emblemIcon, renderPhrase, renderSelection, renderTally } from './tally'
 
 export interface FrameHost {
   /** Échelle commune de la vue (px par unité du monde). */
@@ -68,9 +68,9 @@ export class Frame {
       <div class="stage">
         <canvas class="scene" aria-hidden="true"></canvas>
         <canvas class="overlay" aria-hidden="true"></canvas>
-        <label class="frame-base" hidden>b = <select aria-label="Base de ce cadre">${
+        <label class="frame-base" hidden>${emblemIcon(MIN_BASE, 1, 18)}boîtes de <select aria-label="Nombre d’œufs par boîte dans ce cadre">${
           Array.from({ length: MAX_BASE - MIN_BASE + 1 }, (_, i) => `<option>${i + MIN_BASE}</option>`).join('')
-        }</select></label>
+        }</select> œufs</label>
         <div class="selection" aria-live="polite" hidden></div>
       </div>
       <footer class="tally-bar"><div class="tally"></div></footer>`

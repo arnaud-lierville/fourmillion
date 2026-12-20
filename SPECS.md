@@ -188,7 +188,7 @@ N est masqué par défaut. Or un compteur exact le trahirait : au départ, « 34
 - Chaque cadre a sa collection, sa sélection et son historique. Un lasso ne sort pas de son cadre.
 - Le nombre de cadres se choisit avec un bouton de la barre, qui passe de 1 à 2, 3, 4, puis 1 ; son icône montre la disposition.
 - Le clavier et les boutons agissent sur le dernier cadre utilisé, qui est signalé. « Nouveau tirage » fait exception : il retire tous les cadres ensemble.
-- Si les bases diffèrent (« Même base dans tous les cadres : non »), chaque cadre affiche un sélecteur « b = … » ; changer la base recommence ce cadre, avec le même N.
+- Si les bases diffèrent (« Même base dans tous les cadres : non »), chaque cadre affiche en haut à gauche « [œuf] boîtes de [10 ▾] œufs » ; changer la base recommence ce cadre, avec le même N. La base commune, dans la modale, a la même forme, sans « b = ».
 - Changer le nombre de cadres conserve les collections encore affichées, sauf celles qui dépassent la nouvelle limite : elles sont retirées au sort.
 
 ## 9. Technique

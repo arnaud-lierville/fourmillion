@@ -131,3 +131,4 @@ Décisions prises en cours de route : date, choix, raison.
 - 2026-12-20 — Phrase : bouton « Ordonner » (du plus grand rang au plus petit, jusqu'au prochain geste) ; en base 2, « 1 lot de 8 ». Modale : « choisir N », champ « N (écrit en base dix) » ; listes avec le chevron Lucide.
 - 2026-12-20 — Menu « Tout ranger » : noms courts sans nombre (« jusqu'aux cartons »), sauf en base 2 (« jusqu'aux lots de 8 »).
 - 2026-12-20 — Paramètres par défaut choisis par Arnaud : jusqu'à 3 000 (nouveau cran, tranche 1 001 à 3 000 ; « jusqu'à 10 000 » devient 3 001 à 10 000), base 10, Voir : rien, compteur affiché, ouverture en désordre, 2 cadres, même base, tirage proches. Les réglages déjà conservés dans un navigateur sont gardés.
+- 2026-12-20 — Base : « boîtes de [b] œufs » au lieu de « b = », dans chaque cadre et dans la modale (« lot de » écarté : c'est le nom du rang 3).

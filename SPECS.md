@@ -151,7 +151,7 @@ N est masqué par défaut. Or un compteur exact le trahirait : au départ, « 34
 - « Recommencer » revient aux objets de départ, au même endroit. C'est une action comme une autre : elle s'annule, sans confirmation. « Nouveau tirage » tire un autre N.
 - **Tableau de comptage** (en bas) : une colonne par ordre, du plus grand présent jusqu'aux objets, chacune sous la silhouette de son ordre. Il se lit comme l'écriture de N.
 - **Compteur de sélection** : il flotte au bas de la scène, une pastille par ordre sélectionné (« 7 / 10 », « au moins 10 »).
-- **Tout ranger** (toujours actif) : le bouton ouvre un menu, une ligne par rang de la base du cadre actif, avec son icône et sa touche : « jusqu'aux cartons de 100 œufs   z ». Il range tout le cadre actif jusqu'à ce rang (ou au plus haut possible), et s'annule. Le menu liste tous les rangs de la base, pas seulement ceux que N atteint, pour ne rien trahir. Au clavier : a, z, e, r, t… (rangs 1, 2, 3…), et dans le menu flèches, Entrée, Échap.
+- **Tout ranger** (toujours actif) : le bouton ouvre un menu, une ligne par rang de la base du cadre actif, avec son icône et sa touche : « jusqu'aux cartons   z ». Sans nombre, sauf en base 2 (« jusqu'aux lots de 8 »). Il range tout le cadre actif jusqu'à ce rang (ou au plus haut possible), et s'annule. Le menu liste tous les rangs de la base, pas seulement ceux que N atteint, pour ne rien trahir. Au clavier : a, z, e, r, t… (rangs 1, 2, 3…), et dans le menu flèches, Entrée, Échap.
 
 **Modale de réglages** (élément `<dialog>`, jamais `alert` ni `confirm`) :
 

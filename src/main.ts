@@ -9,7 +9,7 @@ import { Panel } from './panel'
 import { baseOf, bindSettingsDialog, REVEALS, type Reveal, drawAll, drawOther, loadSettings, MAX_PANELS, needsRestart, saveSettings, type Settings } from './settings'
 import { bindMenu } from './menu'
 import { emblemIcon } from './tally'
-import { orderName } from './text'
+import { shortName } from './text'
 import { setupTooltips } from './tooltip'
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
@@ -277,7 +277,10 @@ const revealMenu = bindMenu(
   },
 )
 
-/** « Tout ranger » : tous les rangs de la base du cadre actif, même ceux que son N n'atteint pas (sinon la liste trahirait N). */
+/**
+ * « Tout ranger » : tous les rangs de la base du cadre actif, même ceux que son N n'atteint pas (sinon la liste
+ * trahirait N). Noms courts, sans nombre (« jusqu'aux cartons »), sauf en base 2 où ils distinguent les lots.
+ */
 const groupMenu = bindMenu(
   buttons.groupAll,
   $('group-menu'),
@@ -285,7 +288,7 @@ const groupMenu = bindMenu(
     const base = (active ?? frames[0]).panel.collection.base
     return Array.from({ length: maxOrder(base) }, (_, k) => {
       const order = k + 1
-      return `<button type="button" role="menuitem" data-order="${order}">${emblemIcon(base, order)}<span>jusqu’aux ${orderName(order, base)}</span><kbd>${QUICK_KEYS[k] ?? ''}</kbd></button>`
+      return `<button type="button" role="menuitem" data-order="${order}">${emblemIcon(base, order)}<span>jusqu’aux ${shortName(order, base, 2)}</span><kbd>${QUICK_KEYS[k] ?? ''}</kbd></button>`
     }).join('')
   },
   (item) => onActive((p) => p.groupAll(Number(item.dataset.order)))(),

@@ -148,6 +148,7 @@ N est masqué par défaut. Or un compteur exact le trahirait : au départ, « 34
 
 **Barre** (en haut) : nouveau tirage, recommencer, nombre de cadres, ranger, annuler, rétablir, vue d'ensemble, voir (menu à 4 niveaux), plein écran, réglages. « Tout ranger » (baguette, `wand-sparkles`) suit « Ranger ».
 
+- **Question d'accueil** : à chaque nouvelle partie (arrivée, nouveau tirage, changement du nombre de cadres, réglages qui recommencent tous les cadres), une question s'affiche au centre de l'écran, en gros, par-dessus la scène : « Qui en a le plus ? » avec plusieurs cadres, « Y en a combien ? » avec un seul. Elle ne bloque rien et s'efface au premier geste dans un cadre, au premier bouton qui agit sur un cadre ou à la première touche ; jamais d'elle-même. Pas sur « Recommencer » ni sur le changement de base d'un cadre : c'est la même collection.
 - « Recommencer » revient aux objets de départ, au même endroit. C'est une action comme une autre : elle s'annule, sans confirmation. « Nouveau tirage » tire un autre N.
 - **Tableau de comptage** (en bas) : une colonne par ordre, du plus grand présent jusqu'aux objets, chacune sous la silhouette de son ordre. Il se lit comme l'écriture de N.
 - **Compteur de sélection** : il flotte au bas de la scène, une pastille par ordre sélectionné (« 7 / 10 », « au moins 10 »).

@@ -88,7 +88,7 @@ button:disabled { opacity: 0.35; cursor: default; }
 #frames-count[data-count='1'] .n1, #frames-count[data-count='2'] .n2, #frames-count[data-count='3'] .n3, #frames-count[data-count='4'] .n4 { display: block; }
 
 /* Cadres : côte à côte en paysage (2 × 2 pour 4), empilés en portrait (2 × 2 pour 4). */
-.frames { flex: 1; min-height: 0; display: grid; gap: 8px; padding: 0 8px 4px; grid-template: 1fr / 1fr; }
+.frames { position: relative; flex: 1; min-height: 0; display: grid; gap: 8px; padding: 0 8px 4px; grid-template: 1fr / 1fr; }
 .frames.n-2 { grid-template: 1fr / 1fr 1fr; }
 .frames.n-3 { grid-template: 1fr / 1fr 1fr 1fr; }
 .frames.n-4 { grid-template: 1fr 1fr / 1fr 1fr; }
@@ -235,3 +235,15 @@ input[aria-invalid='true'] { border-color: #ff9d9d; }
   .bar .icon { width: 30px; }
   .bar .sep { margin: 0 1px; }
 }
+
+/* Question d'accueil : au centre de l'écran, par-dessus la scène, sans rien bloquer. */
+.question {
+  position: absolute; inset: 0; z-index: 5; margin: 0;
+  display: flex; align-items: center; justify-content: center; padding: 1rem;
+  pointer-events: none; text-align: center;
+  font-size: clamp(2rem, 6vw, 4.5rem); font-weight: 700; color: var(--text);
+  text-shadow: 0 0 .4em var(--bg), 0 0 .15em var(--bg);
+  opacity: 0; transition: opacity .3s ease;
+}
+.question.shown { opacity: .9; }
+@media (prefers-reduced-motion: reduce) { .question { transition: none; } }

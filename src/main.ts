@@ -107,6 +107,25 @@ const host: FrameHost = {
   hasFooter: () => settings.reveal !== 'off',
 }
 
+// --- Question d'accueil ---
+
+/**
+ * À chaque nouvelle partie (arrivée, nouveau tirage, nombre de cadres), une question au centre :
+ * elle disparaît au premier geste ou à la première touche, sans bloquer ce geste.
+ */
+const questionEl = $('question')
+function askQuestion() {
+  const text = frames.length > 1 ? 'Qui en a le plus ?' : 'Y en a combien ?'
+  questionEl.textContent = text
+  questionEl.classList.add('shown')
+  host.announce(text)
+}
+function dismissQuestion() {
+  questionEl.classList.remove('shown')
+}
+framesEl.addEventListener('pointerdown', dismissQuestion, { capture: true })
+framesEl.addEventListener('wheel', dismissQuestion, { capture: true, passive: true })
+
 // --- Cadres ---
 
 /** Disposition pour `count` cadres : les cadres en trop sont retirés, les autres se mesurent à nouveau. */
@@ -162,6 +181,7 @@ function afterLayout() {
   zoom = 1
   for (const f of frames) { f.pan = { x: 0, y: 0 }; f.redraw(true) }
   if (!active || !frames.includes(active)) active = frames[0]
+  askQuestion()
   changed()
 }
 
@@ -220,6 +240,7 @@ function updateInterface() {
 /** Les boutons agissent sur le cadre actif. */
 const onActive = (act: (p: Panel) => boolean) => () => {
   const f = active ?? frames[0]
+  dismissQuestion()
   if (act(f.panel)) f.redraw(true)
 }
 buttons.new.addEventListener('click', () => newDraw())
@@ -303,6 +324,7 @@ window.addEventListener('keydown', (e) => {
   const target = e.target instanceof Element ? e.target : null
   if (target?.closest('input, select, textarea')) return
   if ((e.key === 'Enter' || e.key === ' ') && target?.closest('button')) return
+  if (!['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) dismissQuestion()
   if (e.key === ' ') {
     e.preventDefault()
     if (!spaceHeld) { spaceHeld = true; for (const f of frames) f.input.refreshCursor() }

@@ -132,3 +132,4 @@ Décisions prises en cours de route : date, choix, raison.
 - 2026-12-20 — Menu « Tout ranger » : noms courts sans nombre (« jusqu'aux cartons »), sauf en base 2 (« jusqu'aux lots de 8 »).
 - 2026-12-20 — Paramètres par défaut choisis par Arnaud : jusqu'à 3 000 (nouveau cran, tranche 1 001 à 3 000 ; « jusqu'à 10 000 » devient 3 001 à 10 000), base 10, Voir : rien, compteur affiché, ouverture en désordre, 2 cadres, même base, tirage proches. Les réglages déjà conservés dans un navigateur sont gardés.
 - 2026-12-20 — Base : « boîtes de [b] œufs » au lieu de « b = », dans chaque cadre et dans la modale (« lot de » écarté : c'est le nom du rang 3).
+- 2026-12-20 — Question d'accueil au centre de l'écran : « Qui en a le plus ? » (plusieurs cadres), « Y en a combien ? » (un seul), à chaque nouvelle partie ; elle s'efface au premier geste, sans délai automatique. Raison : demande d'Arnaud, poser l'enjeu de la comparaison.

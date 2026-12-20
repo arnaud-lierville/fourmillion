@@ -116,7 +116,7 @@ const host: FrameHost = {
 const questionEl = $('question')
 function askQuestion() {
   const text = frames.length > 1 ? 'Qui en a le plus ?' : 'Combien y a-t-il d’œufs ?'
-  questionEl.textContent = text
+  questionEl.replaceChildren(Object.assign(document.createElement('span'), { textContent: text }))
   questionEl.classList.add('shown')
   host.announce(text)
 }

@@ -242,8 +242,13 @@ input[aria-invalid='true'] { border-color: #ff9d9d; }
   display: flex; align-items: center; justify-content: center; padding: 1rem;
   pointer-events: none; text-align: center;
   font-size: clamp(2rem, 6vw, 4.5rem); font-weight: 700; color: var(--text);
-  text-shadow: 0 0 .4em var(--bg), 0 0 .15em var(--bg);
   opacity: 0; transition: opacity .3s ease;
 }
-.question.shown { opacity: .9; }
+/* Étiquette opaque : les œufs, clairs, ne doivent pas se mêler aux lettres. */
+.question span {
+  padding: .25em .6em; border: 1px solid var(--line); border-radius: .4em;
+  background: rgb(18 21 28 / 0.92); box-shadow: 0 8px 32px rgb(0 0 0 / 0.5);
+  backdrop-filter: blur(6px);
+}
+.question.shown { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .question { transition: none; } }

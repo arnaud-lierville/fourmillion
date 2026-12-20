@@ -1,6 +1,7 @@
 /** Dessin : canevas fixe (éléments, sélection) et canevas superposé (lasso, éléments déplacés). */
 
 import { boxLayout } from './box'
+import { emblemOf, type Emblem } from './emblems'
 import type { Collection, Item, Point, Selection } from './model'
 import type { World } from './place'
 import { toScreen, type View } from './camera'
@@ -67,13 +68,13 @@ export function orderColors(order: number): { fill: string; stroke: string } {
   return { fill: rgba(order === 0 ? c : mixRGB(BG, c, 0.3)), stroke: rgba(c) }
 }
 /** Emblème des boîtes fermées : icône Lucide « package » (ISC), recopiée de la source officielle, viewBox 24. */
-const PACKAGE = [
-  'M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z',
-  'M12 22V12',
-  'M3.29 7 12 12 20.71 7', // <polyline points="3.29 7 12 12 20.71 7" />
-  'M7.5 4.27l9 5.15', // « m7.5 4.27 9 5.15 » : un m initial est absolu, mais pas une fois les tracés mis bout à bout
-].join(' ')
-let packagePath: Path2D | null = null
+/** Tracés des emblèmes, un Path2D par élément (un « m » initial n'est absolu qu'en tête de tracé). */
+const emblemPaths = new Map<Emblem, Path2D[]>()
+const pathsOf = (e: Emblem) => {
+  let p = emblemPaths.get(e)
+  if (!p) emblemPaths.set(e, (p = e.paths.map((d) => new Path2D(d))))
+  return p
+}
 /** Taille à l'écran (px) en dessous de laquelle l'emblème n'est plus dessiné. */
 const MIN_EMBLEM_PX = 9
 /** Rayon minimal d'un objet à l'écran (px) : en dessous, il disparaîtrait sur le fond sombre. */
@@ -259,10 +260,10 @@ function drawBox(ctx: CanvasRenderingContext2D, b: Drawn, base: number, scale: n
     ctx.stroke()
   }
 
-  // Emblème : la même icône pour tous les ordres, elle dit seulement « boîte fermée ».
+  // Emblème : une icône de la logistique par rang (colis, lot, palette…), ou la boîte en base 2.
   const size = Math.min(w, h) * 0.5
   if (size * scale >= MIN_EMBLEM_PX) {
-    packagePath ??= new Path2D(PACKAGE)
+    const emblem = emblemOf(base, order)!
     const k = size / 24
     ctx.save()
     ctx.translate(-size / 2, -size / 2)
@@ -271,7 +272,7 @@ function drawBox(ctx: CanvasRenderingContext2D, b: Drawn, base: number, scale: n
     ctx.lineCap = 'round'
     ctx.lineJoin = 'round'
     ctx.strokeStyle = rgba(color, 0.85)
-    ctx.stroke(packagePath)
+    for (const p of pathsOf(emblem)) ctx.stroke(p)
     ctx.restore()
   }
 

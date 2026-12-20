@@ -1,5 +1,6 @@
 /** Textes de l'interface : nombres, noms des ordres, tableau de comptage, compteur de sélection. Aucun accès au DOM. */
 
+import { emblemOf } from './emblems'
 import { countByOrder, type Collection, type Selection } from './model'
 
 const integer = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 })
@@ -9,11 +10,15 @@ export function formatNumber(n: number): string {
   return integer.format(n)
 }
 
-/** Nom d'un ordre : objet(s), boîte(s) de 10, boîte(s) de 100… */
+/** Nom d'un ordre, celui de son emblème : objet(s), colis de 10, lot(s) de 100, palette(s) de 1 000… (boîte(s) en base 2). */
 export function orderName(order: number, base: number, plural = true): string {
-  if (order === 0) return plural ? 'objets' : 'objet'
-  return `${plural ? 'boîtes' : 'boîte'} de ${formatNumber(base ** order)}`
+  const e = emblemOf(base, order)
+  if (!e) return plural ? 'objets' : 'objet'
+  return `${plural ? e.plural : e.name} de ${formatNumber(base ** order)}`
 }
+
+/** Accord : « sélectionnées » pour les palettes et les boîtes. */
+const agree = (order: number, base: number, word: string) => (emblemOf(base, order)?.feminine ? `${word}es` : `${word}s`)
 
 export interface Column {
   readonly order: number
@@ -58,7 +63,7 @@ export function selectionCount(c: Collection, selection: Selection, revealed: bo
   counts.forEach((n, order) => {
     if (!n) return
     const text = n < c.base ? `${formatNumber(n)} / ${b}` : revealed ? formatNumber(n) : `au moins ${b}`
-    chips.push({ order, text, label: `${orderName(order, c.base)} sélectionnés : ${text}` })
+    chips.push({ order, text, label: `${orderName(order, c.base)} ${agree(order, c.base, 'sélectionné')} : ${text}` })
   })
   return chips
 }

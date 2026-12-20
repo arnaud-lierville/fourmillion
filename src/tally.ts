@@ -1,11 +1,16 @@
 /** Tableau de comptage et compteur de sélection (SPECS §5, §7). */
 
 import { boxLayout } from './box'
+import { emblemOf } from './emblems'
 import type { Collection, Selection } from './model'
 import { CORNER, orderColors } from './renderer'
 import { formatNumber, selectionCount, tally } from './text'
 
-/** Petite silhouette d'un ordre, comme sur la scène (sans l'emblème), en SVG. */
+/** Taille de l'icône dans une silhouette (au moins), ou au-dessus d'une silhouette trop plate, en px. */
+const ICON_MIN = 11
+const ICON_ABOVE = 12
+
+/** Petite silhouette d'un ordre, comme sur la scène, en SVG ; son emblème dedans s'il y tient, sinon au-dessus. */
 export function badge(base: number, order: number): string {
   const { fill, stroke } = orderColors(order)
   if (order === 0) return `<svg class="badge" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="${fill}"/></svg>`
@@ -20,7 +25,17 @@ export function badge(base: number, order: number): string {
     if (bw - 2 * inset <= 0 || bh - 2 * inset <= 0) break
     lines += `<rect x="${inset}" y="${inset}" width="${bw - 2 * inset}" height="${bh - 2 * inset}" rx="${Math.max(0, r - inset)}" fill="none" stroke="${stroke}" stroke-width="1.2"/>`
   }
-  return `<svg class="badge" viewBox="0 0 ${bw} ${bh}" width="${bw}" height="${bh}" aria-hidden="true"><rect width="${bw}" height="${bh}" rx="${r}" fill="${fill}"/>${lines}</svg>`
+  const e = emblemOf(base, order)!
+  const icon = (size: number, x: number, y: number) =>
+    `<g transform="translate(${x} ${y}) scale(${size / 24})" fill="none" stroke="${stroke}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${e.paths.map((d) => `<path d="${d}"/>`).join('')}</g>`
+  const shape = `<rect width="${bw}" height="${bh}" rx="${r}" fill="${fill}"/>${lines}`
+  const inner = Math.min(bw, bh) * 0.62
+  if (inner >= ICON_MIN) {
+    return `<svg class="badge" viewBox="0 0 ${bw} ${bh}" width="${bw}" height="${bh}" aria-hidden="true">${shape}${icon(inner, (bw - inner) / 2, (bh - inner) / 2)}</svg>`
+  }
+  // Boîte trop plate : l'icône au-dessus de la silhouette.
+  const W = Math.max(bw, ICON_ABOVE), H = ICON_ABOVE + 2 + bh
+  return `<svg class="badge" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">${icon(ICON_ABOVE, (W - ICON_ABOVE) / 2, 0)}<g transform="translate(${(W - bw) / 2} ${ICON_ABOVE + 2})">${shape}</g></svg>`
 }
 
 /** Le tableau : une colonne par ordre ; vert quand la collection est finie. N affiché à gauche s'il est demandé. */

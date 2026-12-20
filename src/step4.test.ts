@@ -55,8 +55,8 @@ describe('N masqué (SPECS §5)', () => {
 describe('textes', () => {
   it('noms des ordres et grands nombres', () => {
     expect(orderName(0, 10)).toBe('objets')
-    expect(orderName(1, 10, false)).toBe('boîte de 10')
-    expect(orderName(3, 10)).toMatch(/^boîtes de 1[\u00a0\u202f]000$/)
+    expect(orderName(1, 10, false)).toBe('colis de 10')
+    expect(orderName(3, 10)).toMatch(/^palettes de 1[\u00a0\u202f]000$/)
     expect(orderName(2, 2)).toBe('boîtes de 4')
     expect(formatNumber(3407)).toMatch(/^3[\u00a0\u202f]407$/)
   })

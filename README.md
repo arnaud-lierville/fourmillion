@@ -22,6 +22,9 @@ npm run build   # site statique dans dist/
 
 Le comportement attendu est décrit dans [`SPECS.md`](SPECS.md), les étapes dans [`PLAN.md`](PLAN.md).
 
-## Crédits
+## Licence et crédits
+
+Code sous licence [MIT](LICENSE), © 2026 Arnaud Lierville.
+
 
 Icônes [Lucide](https://lucide.dev) (licence ISC), recopiées de la source officielle.

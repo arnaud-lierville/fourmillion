@@ -6,6 +6,7 @@
   --text: #e9edf5;
   --muted: #a3adc0;
   --accent: #8ab4ff;
+  --done: #62d98f;
   color-scheme: dark;
   font-family: system-ui, sans-serif;
 }
@@ -19,8 +20,140 @@ body {
   flex-direction: column;
   background: var(--bg);
   color: var(--text);
+  overflow: hidden;
 }
 
-/* Les deux canevas se superposent exactement ; les gestes ne font pas défiler la page. */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+button, select, input[type='number'] {
+  font: inherit;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+}
+button { cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--accent); }
+button:disabled { opacity: 0.35; cursor: default; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.primary { background: var(--accent); border-color: var(--accent); color: #0d1526; font-weight: 600; }
+
+/* Barre : icônes seules, nom et raccourci dans l'infobulle. */
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 12px; }
+.bar .sep { width: 1px; align-self: stretch; margin: 4px 4px; background: var(--line); }
+.bar .spacer { flex: 1; }
+.icon { display: inline-grid; place-items: center; width: 44px; padding: 0; }
+.icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.icon .when-on, .icon[aria-pressed='true'] .when-off { display: none; }
+.icon[aria-pressed='true'] .when-on { display: block; }
+.icon[aria-pressed='true'] { border-color: var(--accent); color: var(--accent); }
+
+/* Scène : les deux canevas se superposent exactement ; les gestes ne font pas défiler la page. */
 .stage { position: relative; flex: 1; min-height: 0; }
 .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+
+/* Bas : compteur de sélection, puis tableau de comptage. */
+/* Hauteur fixe : la scène ne change pas de taille quand le tableau change. */
+.tally-bar { position: relative; display: flex; align-items: center; justify-content: center; height: 96px; padding: 8px 12px 12px; }
+.tally { display: flex; align-items: center; gap: 14px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); max-width: 100%; overflow-x: auto; transition: border-color 0.4s, background-color 0.4s; }
+.tally:empty, .tally[hidden] { display: none; }
+.tally .n { font-size: 1.3rem; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tally .n small { margin-left: 6px; font-size: 0.7em; font-weight: 400; color: var(--muted); }
+.tally .columns { display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.tally li { display: grid; justify-items: center; align-content: end; gap: 4px; min-width: 44px; padding: 2px 6px; }
+.tally .head { display: grid; place-items: center; height: 26px; }
+.tally .value { font-size: clamp(1.3rem, 2.6vw, 2rem); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.tally .value.unknown { color: var(--muted); font-weight: 500; }
+/* Fin de collection : signal discret, le tableau passe au vert. */
+.tally.done { border-color: var(--done); background: rgb(98 217 143 / 0.1); }
+.tally.done .value { color: var(--done); }
+.tally.done.arrived { animation: arrived 0.9s ease-out; }
+@keyframes arrived { from { box-shadow: 0 0 0 0 rgb(98 217 143 / 0.55); } to { box-shadow: 0 0 0 12px rgb(98 217 143 / 0); } }
+
+/* Compteur de sélection : il flotte au bas de la scène, sans rien déplacer. */
+.selection { position: absolute; left: 12px; right: 12px; bottom: calc(100% + 4px); display: flex; flex-wrap: wrap; gap: 6px; pointer-events: none; }
+.selection[hidden] { display: none; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid var(--accent); border-radius: 999px; background: #1e2738; box-shadow: 0 2px 10px rgb(0 0 0 / 0.4); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.badge { display: block; flex: none; }
+
+/* Modale de réglages. */
+dialog {
+  width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--text);
+  box-shadow: 0 20px 60px rgb(0 0 0 / 0.5);
+}
+dialog::backdrop { background: rgb(8 10 14 / 0.65); }
+dialog form { display: grid; gap: 14px; padding: 16px 18px 18px; }
+dialog header, dialog footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+dialog footer { justify-content: flex-end; }
+dialog h2 { margin: 0; font-size: 1.15rem; }
+fieldset { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0; padding: 0; border: 0; }
+legend { padding: 0 0 6px; color: var(--muted); font-size: 0.9rem; }
+.inline { display: inline-flex; align-items: center; gap: 8px; }
+input[type='number'] { width: 7.5em; font-variant-numeric: tabular-nums; }
+input[type='number']:disabled { opacity: 0.4; }
+input[aria-invalid='true'] { border-color: #ff9d9d; }
+.warning { margin: 0; padding: 8px 12px; border-left: 3px solid #ffcf70; background: rgb(255 207 112 / 0.1); color: #ffe2a6; }
+.warning[hidden] { display: none; }
+
+/* Choix côte à côte plutôt qu'un menu déroulant natif (repris du dépôt de référence). */
+.segmented { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.segmented label { display: inline-grid; place-items: center; min-height: 38px; padding: 0 11px; cursor: pointer; }
+.segmented label + label { border-left: 1px solid var(--line); }
+.segmented label:hover { background: var(--panel); }
+.segmented label:has(:checked) { background: var(--accent); color: #0d1526; font-weight: 600; }
+.segmented label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: -4px; }
+.segmented input { position: absolute; opacity: 0; pointer-events: none; }
+
+/* Case à cocher dessinée (coche « check » de Lucide, ISC), reprise du dépôt de référence. */
+.check {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--panel); cursor: pointer;
+}
+.check:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.check input:focus-visible { outline: none; }
+.check input {
+  appearance: none; margin: 0; width: 20px; height: 20px; cursor: pointer;
+  border: 1px solid var(--line); border-radius: 5px; background: var(--panel) center / 14px no-repeat;
+}
+.check input:checked {
+  border-color: var(--accent);
+  background-color: var(--accent);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230d1526' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+}
+.check:hover, .check:hover input { border-color: var(--accent); }
+
+/* Infobulle dessinée (voir tooltip.ts), à la place des bulles natives. */
+.tooltip {
+  position: fixed; top: 0; left: 0; z-index: 10; pointer-events: none;
+  padding: 5px 9px; border: 1px solid var(--line); border-radius: 6px;
+  background: var(--panel); color: var(--text); font-size: 0.85rem; white-space: nowrap;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.35);
+  opacity: 0; transition: opacity 0.12s;
+}
+.tooltip.visible { opacity: 1; }
+
+@media (max-width: 600px) {
+  .bar { gap: 3px; padding: 6px 8px; }
+  .bar .icon { width: 36px; }
+  .bar .sep { display: none; }
+  .tally-bar { height: 84px; padding: 6px 8px 8px; }
+  .tally { gap: 8px; padding: 4px 8px; }
+  .tally li { min-width: 26px; padding: 2px 1px; }
+  .tally .badge { max-width: 22px; height: auto; }
+  .tally .columns { gap: 2px; }
+}
+
+/* Vidéoprojection : tout un peu plus grand. */
+@media (min-width: 1600px) {
+  .icon { width: 52px; min-height: 48px; }
+  .icon svg { width: 24px; height: 24px; }
+  .tally .value { font-size: 2.4rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tooltip, .tally { transition: none; }
+  .tally.done.arrived { animation: none; }
+}

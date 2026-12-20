@@ -43,8 +43,8 @@ export interface InputHost {
   overview: () => void
   /** Juste avant de poser des éléments déplacés : là où on les voit, pour que l'animation parte de là. */
   dropping: (shown: Map<number, Pose>) => void
-  /** Raccourcis de rangement rapide (a, z, e, r, t…). */
-  quickKeys: boolean
+  /** Raccourcis de rangement rapide (a, z, e, r, t…) actifs en ce moment ? */
+  quickKeys: () => boolean
 }
 
 type Mode = 'pending' | 'lasso' | 'drag' | 'pan'
@@ -257,6 +257,10 @@ export function bindInput(canvas: HTMLCanvasElement, host: InputHost): Gesture {
   }, { passive: false })
 
   window.addEventListener('keydown', (e) => {
+    // La modale a ses propres touches ; un bouton ou un champ qui a le focus garde Entrée et Espace.
+    if (document.querySelector('dialog[open]')) return
+    const target = e.target instanceof Element ? e.target : null
+    if (target?.closest('input, select, textarea') || ((e.key === 'Enter' || e.key === ' ') && target?.closest('button'))) return
     const panel = host.panel()
     const mod = e.ctrlKey || e.metaKey
     if (e.key === ' ') {
@@ -277,7 +281,7 @@ export function bindInput(canvas: HTMLCanvasElement, host: InputHost): Gesture {
     }
     if (mod || e.altKey) return
     const quick = QUICK_KEYS.indexOf(e.key.toLowerCase())
-    if (host.quickKeys && quick >= 0 && !gesture.lasso && !gesture.drag) {
+    if (quick >= 0 && host.quickKeys() && !gesture.lasso && !gesture.drag) {
       if (panel.groupAll(quick + 1)) host.changed(true)
     } else if (e.key === 'Enter') {
       if (panel.group() !== null) host.changed(true)

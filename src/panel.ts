@@ -27,7 +27,21 @@ export class Panel {
     this.rng = createRng(seed)
     const world = createWorld(n, aspect)
     const collection = createCollection(base, scatter(n, world, this.rng))
-    this.history = createHistory({ collection, selection: new Set(), world })
+    this.initial = { collection, selection: new Set(), world }
+    this.history = createHistory(this.initial)
+  }
+
+  /** L'état de départ, pour recommencer. */
+  private readonly initial: PanelState
+
+  /** La collection est-elle celle du départ ? */
+  get atStart() { return this.collection === this.initial.collection }
+
+  /** Revient aux objets de départ, au même endroit : une action comme une autre, qui s'annule. */
+  restart(): boolean {
+    if (this.collection === this.initial.collection) return false
+    this.commit({ ...this.initial, selection: new Set() })
+    return true
   }
 
   get state() { return this.history.present }

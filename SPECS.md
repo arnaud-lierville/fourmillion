@@ -125,7 +125,12 @@ Quand N est affiché, les nombres exacts sont donnés partout.
 
 ## 7. Interface
 
-**Barre** : nouveau tirage, nombre de cadres (1 à 4), ranger, annuler, rétablir, recommencer, afficher ou masquer N, plein écran, réglages.
+**Barre** (en haut) : nouveau tirage, recommencer, ranger, annuler, rétablir, vue d'ensemble, afficher ou masquer N, plein écran, réglages ; nombre de cadres (1 à 4) à l'étape 5.
+
+- « Recommencer » revient aux objets de départ, au même endroit. C'est une action comme une autre : elle s'annule, sans confirmation. « Nouveau tirage » tire un autre N.
+- **Tableau de comptage** (en bas) : une colonne par ordre, du plus grand présent jusqu'aux objets, chacune sous la silhouette de son ordre. Il se lit comme l'écriture de N. Avec N affiché, « N = 347 » à sa gauche (et la base si b ≠ 10).
+- **Compteur de sélection** : il flotte au bas de la scène, une pastille par ordre sélectionné (« 7 / 10 », « au moins 10 »).
+- Rangement rapide au clavier (a, z, e, r, t… : jusqu'au rang 1, 2, 3…) : seulement quand N est affiché, car il donne l'écriture de N d'un coup.
 
 **Modale de réglages** (élément `<dialog>`, jamais `alert` ni `confirm`) :
 
@@ -148,7 +153,7 @@ Quand N est affiché, les nombres exacts sont donnés partout.
 - Le total des cadres ne dépasse pas 10 000 objets : avec 2 cadres, N va jusqu'à 5 000, avec 4 jusqu'à 2 500. ◆
 - « Proches » : même nombre de chiffres et écart faible, ou deux chiffres échangés (1 304 et 1 340).
 
-**Fin de collection** : signal visuel discret, sans confettis ni score. Le tableau de comptage se lit alors comme l'écriture de N en base b. Les colonnes contiennent des nombres (10 et 11 possibles en base 12), jamais de lettres.
+**Fin de collection** : signal visuel discret, sans confettis ni score : le tableau de comptage passe au vert, avec un halo bref. Il se lit alors comme l'écriture de N en base b. N reste masqué s'il l'était : c'est l'élève qui lit l'écriture, « Afficher N » permet de vérifier. Les colonnes contiennent des nombres (10 et 11 possibles en base 12), jamais de lettres.
 
 **Apparence.**
 - Thème sombre du dépôt de référence, lisible en vidéoprojection.
@@ -190,6 +195,7 @@ Quand N est affiché, les nombres exacts sont donnés partout.
 | `panel.ts` | un cadre : collection, sélection, historique, vue |
 | `settings.ts` | réglages et modale |
 | `text.ts`, `tooltip.ts` | textes, infobulles |
+| `tally.ts` | tableau de comptage, compteur de sélection |
 | `main.ts` | assemblage |
 
 **Performance visée** avec 10 000 objets au total : lasso à 60 images par seconde, rangement calculé en moins de 100 ms, sur un ordinateur portable courant. Pour y arriver : un canevas fixe et un canevas superposé (lasso, sélection, animations), redessinés seulement si nécessaire. Si Canvas 2D ne suffit pas, présenter les mesures avant de proposer WebGL ou PixiJS.

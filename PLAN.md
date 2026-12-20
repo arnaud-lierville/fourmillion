@@ -3,7 +3,7 @@
 Le comportement attendu est dans `SPECS.md` (§ = section).
 Une étape à la fois. Une étape est finie quand ses critères sont remplis, que `npm test` et `npm run build` passent, que les cases sont cochées et qu'un commit est fait. Ensuite, s'arrêter et dire à Arnaud quoi essayer.
 
-**État : étape 3 faite, étape 4 à faire.**
+**État : étape 4 faite, étape 5 à faire.**
 
 ## À trancher
 
@@ -64,11 +64,11 @@ Tout tient largement dans les 16 ms d'une image à 60 par seconde : Canvas 2D su
 
 ## Étape 4 — Interface
 
-- [ ] Barre, icônes Lucide, infobulles.
-- [ ] Modale de réglages, conservation des réglages.
-- [ ] Tableau de comptage, compteur de sélection.
-- [ ] N masqué partout où il doit l'être (§5).
-- [ ] Signal de fin, plein écran, mise en page de 375 px à la vidéoprojection.
+- [x] Barre, icônes Lucide, infobulles.
+- [x] Modale de réglages, conservation des réglages.
+- [x] Tableau de comptage, compteur de sélection.
+- [x] N masqué partout où il doit l'être (§5).
+- [x] Signal de fin, plein écran, mise en page de 375 px à la vidéoprojection.
 
 Critères : avec N masqué, rien à l'écran ni dans les textes accessibles ne le donne avant la fin ; l'app s'utilise sans souris, sauf le lasso, le choix et le déplacement d'un élément.
 
@@ -113,3 +113,8 @@ Décisions prises en cours de route : date, choix, raison.
 - 2026-12-20 — Pavé tactile : pincer zoome, glisser à deux doigts déplace la vue ; la molette à crans zoome (détection approchée). Aussi : 0 pour la vue d'ensemble, + et −, bouton du milieu pour déplacer la vue.
 - 2026-12-20 — Une même animation sert à tout changement de collection (rangement, ouverture, déplacement, annuler, rétablir) : les éléments rangés glissent à leur place dans la boîte puis s'effacent pendant qu'elle se ferme ; à l'ouverture, ils partent de son centre. Une animation interrompue repart de ce qu'on voit.
 - 2026-12-20 — Ouvrir une boîte sort son contenu en désordre par défaut (au hasard autour du centre, sans chevauchement, inclinaisons au hasard) ; un réglage le sort en grille. Raison : demande d'Arnaud. En attendant la modale (étape 4), `?ouverture=grille` dans l'adresse.
+- 2026-12-20 — Interface : barre en haut, tableau de comptage en bas (hauteur fixe, la scène ne bouge pas), compteur de sélection flottant au bas de la scène.
+- 2026-12-20 — Fin de collection : le tableau passe au vert, N reste masqué ; « Afficher N » pour vérifier.
+- 2026-12-20 — Rangement rapide (a, z, e…) : actif seulement quand N est affiché (toujours en développement).
+- 2026-12-20 — « Recommencer » revient au même départ et s'annule ; « Nouveau tirage » tire un autre N.
+- 2026-12-20 — Plein écran : icônes expand / shrink, pour ne pas confondre avec la vue d'ensemble (scan). L'adresse ?n=…&b=…&seed=… impose encore le premier tirage, sans être conservée.

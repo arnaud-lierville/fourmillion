@@ -57,10 +57,15 @@ export const colorOf = (order: number): RGB => (order === 0 ? OBJECT_COLOR : BOX
 const rgba = (c: RGB, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`
 
 /** Arrondi des coins, en part du plus petit côté : barquette très arrondie, conteneur à coins droits. */
-const CORNER = [0, 0.42, 0.2, 0.07, 0]
+export const CORNER = [0, 0.42, 0.2, 0.07, 0]
 /** Fond de la scène (--bg) : les aplats des boîtes en sont un mélange opaque. */
 const BG: RGB = [18, 21, 28]
 const mixRGB = (a: RGB, b: RGB, f: number): RGB => [0, 1, 2].map((i) => Math.round(a[i] + (b[i] - a[i]) * f)) as RGB
+/** Couleurs d'un ordre, pour l'interface : aplat opaque et trait. */
+export function orderColors(order: number): { fill: string; stroke: string } {
+  const c = colorOf(order)
+  return { fill: rgba(order === 0 ? c : mixRGB(BG, c, 0.3)), stroke: rgba(c) }
+}
 /** Emblème des boîtes fermées : icône Lucide « package » (ISC), recopiée de la source officielle, viewBox 24. */
 const PACKAGE = [
   'M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z',

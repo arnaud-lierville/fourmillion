@@ -1,4 +1,7 @@
 /* Thème sombre du dépôt de référence, lisible en vidéoprojection. */
+/* Un élément masqué l'est toujours, même si sa règle lui donne un display. */
+[hidden] { display: none !important; }
+
 :root {
   --bg: #12151c;
   --panel: #1b202b;
@@ -50,12 +53,19 @@ button:disabled { opacity: 0.35; cursor: default; }
 .icon[aria-pressed='true'] .when-on { display: block; }
 /* Bouton « Voir N » : l'icône du niveau en cours. */
 #reveal svg { display: none; }
-#reveal[data-level='none'] .lvl-none, #reveal[data-level='phrase'] .lvl-phrase, #reveal[data-level='table'] .lvl-table { display: block; }
+#reveal[data-level='off'] .lvl-off, #reveal[data-level='hidden'] .lvl-hidden, #reveal[data-level='phrase'] .lvl-phrase, #reveal[data-level='table'] .lvl-table { display: block; }
 
-/* Menu « Tout ranger jusqu'à… » */
+/* Menus « Voir » et « Tout ranger jusqu'à… » */
 .menu-anchor { position: relative; display: inline-flex; }
 .menu { position: absolute; top: calc(100% + 6px); left: 0; z-index: 20; display: flex; flex-direction: column; min-width: 340px; max-height: min(70vh, 520px); overflow-y: auto; padding: 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); box-shadow: 0 8px 24px rgb(0 0 0 / 0.45); }
 .menu[hidden] { display: none; }
+.menu-right { left: auto; right: 0; min-width: 260px; }
+.menu svg { flex: none; width: 20px; height: 20px; }
+.menu svg:not(.emblem) { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.menu .check-mark { visibility: hidden; color: var(--accent, #8ab4ff); }
+.menu [aria-checked='true'] .check-mark { visibility: visible; }
+.menu [aria-checked='true'] span { font-weight: 600; }
+.menu hr { width: 100%; margin: 4px 0; border: 0; border-top: 1px solid var(--line); }
 .menu button { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 4px 10px; border: 0; border-radius: 6px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .menu button:hover, .menu button:focus-visible { background: rgb(255 255 255 / 0.08); outline: none; }
 .menu button span { flex: 1; white-space: nowrap; }
@@ -109,6 +119,9 @@ button:disabled { opacity: 0.35; cursor: default; }
 .tally.done { border-color: var(--done); background: rgb(98 217 143 / 0.1); }
 .tally.done .value { color: var(--done); }
 .tally.done.arrived { animation: arrived 0.9s ease-out; }
+/* Fin de collection au niveau « rien » : le contour du cadre passe au vert. */
+.frame.done { border-color: var(--done); }
+.frame.arrived { animation: arrived 0.9s ease-out; }
 @keyframes arrived { from { box-shadow: 0 0 0 0 rgb(98 217 143 / 0.55); } to { box-shadow: 0 0 0 12px rgb(98 217 143 / 0); } }
 
 /* Compteur de sélection : il flotte au bas de la scène, sans rien déplacer. */
@@ -196,7 +209,7 @@ input[aria-invalid='true'] { border-color: #ff9d9d; }
 
 @media (prefers-reduced-motion: reduce) {
   .tooltip, .tally { transition: none; }
-  .tally.done.arrived { animation: none; }
+  .tally.done.arrived, .frame.arrived { animation: none; }
 }
 
 /* Téléphone étroit : toute la barre sur une ligne. */

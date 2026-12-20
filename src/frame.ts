@@ -29,9 +29,8 @@ export interface FrameHost {
 }
 
 export interface Display {
-  /** Ce qu'on voit de N : rien (tableau à « ? »), une phrase, ou le tableau entier. */
+  /** Ce qu'on voit en bas du cadre : rien, le tableau à « ? », une phrase, ou le tableau entier. */
   readonly reveal: Reveal
-  readonly tally: boolean
   readonly selectionCounter: boolean
   /** Afficher le sélecteur de base (bases propres à chaque cadre). */
   readonly ownBase: boolean
@@ -53,6 +52,7 @@ export class Frame {
   private phrase: { collection: Collection; seed: number; finished: boolean } | null = null
   private phraseSeed = 1
   private tallyEl: HTMLElement
+  private footerEl: HTMLElement
   private selectionEl: HTMLElement
   private baseEl: HTMLSelectElement
 
@@ -75,6 +75,7 @@ export class Frame {
     const $ = <T extends Element>(sel: string) => this.el.querySelector(sel) as T
     this.renderer = new Renderer($('.scene'), $('.overlay'))
     this.tallyEl = $('.tally')
+    this.footerEl = $('.tally-bar')
     this.selectionEl = $('.selection')
     this.baseEl = $('.frame-base select')
     this.baseEl.addEventListener('change', () => host.setBase(this, Number(this.baseEl.value)))
@@ -195,10 +196,15 @@ export class Frame {
     const baseLabel = this.baseEl.parentElement!
     baseLabel.hidden = !d.ownBase
     if (d.ownBase) this.baseEl.value = String(c.base)
-    // Caché : le tableau à « ? » (s'il est demandé) ; phrase : la phrase à sa place ; tableau : tous les nombres.
-    const showTally = d.reveal === 'table' || (d.reveal === 'none' && d.tally)
-    this.tallyEl.hidden = !showTally && d.reveal !== 'phrase'
-    if (showTally) {
+    // Rien : le bas du cadre disparaît, la scène prend la place ; sinon le tableau (à « ? » ou entier) ou la phrase.
+    const off = d.reveal === 'off'
+    if (this.footerEl.hidden !== off) {
+      this.footerEl.hidden = off
+      this.resize()
+    }
+    const showTally = d.reveal === 'table' || d.reveal === 'hidden'
+    if (off) this.phrase = null
+    else if (showTally) {
       this.phrase = null
       renderTally(this.tallyEl, c, d.reveal === 'table', finished)
     } else if (d.reveal === 'phrase') {
@@ -209,14 +215,17 @@ export class Frame {
         renderPhrase(this.tallyEl, c, createRng(seed), finished)
       }
     }
-    if (d.selectionCounter) renderSelection(this.selectionEl, c, this.panel.selection, d.reveal !== 'none')
+    if (d.selectionCounter) renderSelection(this.selectionEl, c, this.panel.selection, d.reveal === 'phrase' || d.reveal === 'table')
     else this.selectionEl.hidden = true
     if (finished && !this.wasFinished) {
-      this.tallyEl.classList.remove('arrived')
-      void this.tallyEl.offsetWidth
-      this.tallyEl.classList.add('arrived')
+      // Le halo vert : sur le tableau ou la phrase, ou sur le contour du cadre au niveau « rien ».
+      const target = off ? this.el : this.tallyEl
+      target.classList.remove('arrived')
+      void target.offsetWidth
+      target.classList.add('arrived')
       this.host.announce(showTally ? 'Collection finie : le tableau donne l’écriture de N.' : 'Collection finie.')
     }
+    this.el.classList.toggle('done', off && finished)
     this.wasFinished = finished
   }
 }

@@ -4,12 +4,16 @@ import { Panel } from './panel'
 import { DEFAULTS, parseSettings } from './settings'
 import { phrase, shortName } from './text'
 
-describe('voir N : trois niveaux', () => {
-  it('caché par défaut ; l\'ancien « Afficher N » devient le tableau', () => {
-    expect(DEFAULTS.reveal).toBe('none')
-    expect(parseSettings({ showN: true }).reveal).toBe('table')
+describe('voir : quatre niveaux', () => {
+  it('tableau à « ? » par défaut ; les anciens réglages sont repris', () => {
+    expect(DEFAULTS.reveal).toBe('hidden')
     expect(parseSettings({ reveal: 'phrase' }).reveal).toBe('phrase')
-    expect(parseSettings({ reveal: 'tout' }).reveal).toBe('none')
+    expect(parseSettings({ reveal: 'off' }).reveal).toBe('off')
+    expect(parseSettings({ reveal: 'tout' }).reveal).toBe('hidden')
+    // « Afficher N » coché : le tableau ; case « Tableau de comptage » décochée : rien.
+    expect(parseSettings({ showN: true }).reveal).toBe('table')
+    expect(parseSettings({ reveal: 'none', tally: false }).reveal).toBe('off')
+    expect(parseSettings({ reveal: 'none', tally: true }).reveal).toBe('hidden')
   })
 
   it('noms accordés : 1 œuf, 3 œufs, 1 camion, 2 cartons', () => {

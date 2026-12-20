@@ -127,3 +127,4 @@ Décisions prises en cours de route : date, choix, raison.
 - 2026-12-20 — « Afficher N » devient « Voir N » à trois niveaux : caché (tableau à « ? »), phrase (ordre au hasard, change à chaque geste, remplace le tableau), tableau (tous les nombres). Plus de « N = … ».
 - 2026-12-20 — Rangement rapide toujours actif ; bouton « Tout ranger » (wand-sparkles) avec un menu des rangs de la base (icône, nom, touche).
 - 2026-12-20 — Barre en 375 px : boutons de 30 px pour tenir sur une ligne.
+- 2026-12-20 — « Voir » à quatre niveaux dans un menu (rien, tableau à « ? », phrase, tableau) avec la case « Compteur de sélection » ; la section Affichage et « Voir N » quittent la modale. Au niveau rien : la scène prend la place du bas du cadre, et la fin colore le contour du cadre.

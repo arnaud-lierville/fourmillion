@@ -4,8 +4,9 @@ import type { OpenLayout } from './group'
 import { drawN, MAX_BASE, MAX_TOTAL, MIN_BASE, randomInt, type DrawRange, type Rng } from './model'
 
 export type RangeChoice = DrawRange | 'exact'
-export type Reveal = 'none' | 'phrase' | 'table'
-export const REVEALS: readonly Reveal[] = ['none', 'phrase', 'table']
+/** Ce qu'on voit en bas des cadres : rien, le tableau à « ? », une phrase, ou le tableau avec tous ses nombres. */
+export type Reveal = 'off' | 'hidden' | 'phrase' | 'table'
+export const REVEALS: readonly Reveal[] = ['off', 'hidden', 'phrase', 'table']
 /** Tirage des cadres : indépendants, ou proches (même nombre de chiffres, écart faible ou deux chiffres échangés). */
 export type DrawMode = 'independent' | 'near'
 export const MAX_PANELS = 4
@@ -14,9 +15,7 @@ export interface Settings {
   /** Plage de tirage, ou un N précis. */
   readonly range: RangeChoice
   readonly exactN: number
-  /** Ce qu'on voit de N : rien (tableau à « ? »), une phrase, ou le tableau avec tous ses nombres. */
   readonly reveal: Reveal
-  readonly tally: boolean
   readonly selectionCounter: boolean
   readonly base: number
   readonly openLayout: OpenLayout
@@ -31,8 +30,7 @@ export interface Settings {
 export const DEFAULTS: Settings = {
   range: 1000,
   exactN: 347,
-  reveal: 'none',
-  tally: true,
+  reveal: 'hidden',
   selectionCounter: true,
   base: 10,
   openLayout: 'scatter',
@@ -48,15 +46,20 @@ const clampInt = (v: unknown, min: number, max: number, fallback: number) =>
   typeof v === 'number' && Number.isInteger(v) && v >= min && v <= max ? v : fallback
 
 /** Réglages lus d'une valeur quelconque : chaque champ invalide reprend sa valeur par défaut. */
+/** Niveau « Voir N », y compris depuis les anciens réglages (« Afficher N », case « Tableau de comptage »). */
+function parseReveal(o: Record<string, unknown>): Reveal {
+  if (REVEALS.includes(o.reveal as Reveal)) return o.reveal as Reveal
+  if (o.showN === true) return 'table'
+  return o.tally === false ? 'off' : DEFAULTS.reveal
+}
+
 export function parseSettings(raw: unknown): Settings {
   const o = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>
   const bool = (k: keyof Settings) => (typeof o[k] === 'boolean' ? (o[k] as boolean) : (DEFAULTS[k] as boolean))
   return {
     range: o.range === 100 || o.range === 1000 || o.range === 10000 || o.range === 'exact' ? o.range : DEFAULTS.range,
     exactN: clampInt(o.exactN, 1, MAX_TOTAL, DEFAULTS.exactN),
-    // Ancien réglage « Afficher N » : oui devient le tableau.
-    reveal: REVEALS.includes(o.reveal as Reveal) ? (o.reveal as Reveal) : o.showN === true ? 'table' : DEFAULTS.reveal,
-    tally: bool('tally'),
+    reveal: parseReveal(o),
     selectionCounter: bool('selectionCounter'),
     base: clampInt(o.base, MIN_BASE, MAX_BASE, DEFAULTS.base),
     openLayout: o.openLayout === 'grid' || o.openLayout === 'scatter' ? o.openLayout : DEFAULTS.openLayout,
@@ -153,9 +156,9 @@ export function bindSettingsDialog(dialog: HTMLDialogElement, current: () => Set
     parseSettings({
       range: (() => { const v = field<RadioNodeList>('range').value; return v === 'exact' ? 'exact' : Number(v) })(),
       exactN: Number(exact.value),
-      reveal: field<RadioNodeList>('reveal').value as Reveal,
-      tally: field<HTMLInputElement>('tally').checked,
-      selectionCounter: field<HTMLInputElement>('selectionCounter').checked,
+      // Réglés depuis le menu « Voir », pas depuis la modale.
+      reveal: current().reveal,
+      selectionCounter: current().selectionCounter,
       base: Number(field<HTMLSelectElement>('base').value),
       openLayout: field<RadioNodeList>('openLayout').value,
       panels: current().panels,
@@ -177,9 +180,6 @@ export function bindSettingsDialog(dialog: HTMLDialogElement, current: () => Set
     const s = current()
     field<RadioNodeList>('range').value = String(s.range)
     exact.value = String(s.exactN)
-    field<RadioNodeList>('reveal').value = s.reveal
-    field<HTMLInputElement>('tally').checked = s.tally
-    field<HTMLInputElement>('selectionCounter').checked = s.selectionCounter
     field<HTMLSelectElement>('base').value = String(s.base)
     field<RadioNodeList>('openLayout').value = s.openLayout
     field<HTMLInputElement>('sameBase').checked = s.sameBase
